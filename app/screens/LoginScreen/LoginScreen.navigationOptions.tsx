@@ -12,7 +12,7 @@ const navigationOptions = (): StackNavigationOptions => ({
   },
   headerBackTitleVisible: false,
   headerTintColor: Colors.grey100,
-  headerTitle: () => <Text.Header>{'ClinicTrial Login'}</Text.Header>,
+  headerTitle: () => <Text.Header>{'AutismCare Login'}</Text.Header>,
 });
 
 export default navigationOptions;

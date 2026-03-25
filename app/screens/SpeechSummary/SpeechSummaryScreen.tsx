@@ -1,498 +1,774 @@
-import React, { useRef, useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
-  TextInput,
   Dimensions,
+  Animated,
+  Platform,
 } from "react-native";
 import RBSheet from "react-native-raw-bottom-sheet";
+
 import navigationOptions from "./SpeechSummary.navigationOptions";
 
-const { width } = Dimensions.get("window");
+const { width, height } = Dimensions.get("window");
+const isTablet = width >= 768;
 
-const MyConditionScreen = () => {
-  const [lastUpdate] = useState("2 days ago");
-  const [updateText, setUpdateText] = useState("");
-  const bottomSheetRef = useRef(null);
+// ─── Data ────────────────────────────────────────────────────────────────────
 
-  const symptoms = [
-    { icon: "🧠", text: "Memory changes" },
-    { icon: "🎯", text: "Focus or attention issues" },
-    { icon: "📋", text: "Daily activity challenges" },
-    { icon: "💭", text: "Mood or well-being changes" },
-  ];
+const therapyActivities = [
+  {
+    id: 1, 
+    category: "Speech Therapy",
+    title: "Respond to Name Practice",
+    duration: "10 min",
+    emoji: "🗣️",
+    color: "#6C63FF",
+    lightColor: "#EEF0FF",
+    description:
+      "Practice responding to your name being called from different distances and volumes. This exercise helps improve auditory attention and response initiation.",
+    steps: [
+      "Find a quiet room with minimal distractions.",
+      "Begin by calling the child's name softly from 1 meter away.",
+      "Wait up to 5 seconds for a response (eye contact, head turn, or verbal).",
+      "Gradually increase the distance or background noise across sessions.",
+      "Celebrate each response with enthusiastic praise.",
+    ],
+    tips: "Use the child's preferred name and a warm, inviting tone. Avoid repeating the name multiple times before a response.",
+    difficulty: "Beginner",
+    frequency: "Daily",
+    materials: "None required",
+  },
+  {
+    id: 2,
+    category: "Social Skills",
+    title: "Eye Contact Exercise",
+    duration: "8 min",
+    emoji: "👁️",
+    color: "#FF6584",
+    lightColor: "#FFF0F3",
+    description:
+      "Build comfort and duration of eye contact through structured, playful interactions. Eye contact is a foundational social skill that supports communication.",
+    steps: [
+      "Sit at the child's eye level in a comfortable, familiar space.",
+      "Hold a favourite toy or object near your face to naturally draw gaze.",
+      "When eye contact occurs, immediately reinforce with praise or a small reward.",
+      "Gradually fade the object prompt, reinforcing spontaneous eye contact.",
+      "Work up to 3–5 seconds of sustained eye contact.",
+    ],
+    tips: "Never force eye contact. Instead, make it rewarding and fun. Use 'Look at me' cues only when the child is calm.",
+    difficulty: "Intermediate",
+    frequency: "Twice daily",
+    materials: "Favourite toy or sticker chart",
+  },
+  {
+    id: 3,
+    category: "Behavior Training",
+    title: "Turn-Taking Game",
+    duration: "12 min",
+    emoji: "🎲",
+    color: "#43C6AC",
+    lightColor: "#EDFAF6",
+    description:
+      "Develop patience, perspective-taking, and cooperative play skills through structured turn-taking activities. This is a key stepping stone to peer interaction.",
+    steps: [
+      "Choose a simple game the child enjoys (e.g. rolling a ball, stacking blocks).",
+      "Establish a clear visual 'my turn / your turn' signal (card, timer, or phrase).",
+      "Take the first turn briefly to model the behavior.",
+      "Prompt the child with 'Your turn!' and hand over the object.",
+      "Repeat 5–8 exchanges, gradually reducing prompts.",
+    ],
+    tips: "Keep games short and high-interest. Celebrate waiting with 'Great waiting!' as soon as the child pauses for your turn.",
+    difficulty: "Intermediate",
+    frequency: "3× per week",
+    materials: "Ball, blocks, or simple board game",
+  },
+  {
+    id: 4,
+    category: "Sensory Activity",
+    title: "Calm Breathing Exercise",
+    duration: "5 min",
+    emoji: "🌬️",
+    color: "#F7971E",
+    lightColor: "#FFF8EE",
+    description:
+      "Teach self-regulation through guided breathing techniques. Controlled breathing activates the parasympathetic nervous system and reduces sensory overload responses.",
+    steps: [
+      "Sit comfortably with the child in a peaceful space.",
+      "Model slow belly breathing: inhale for 4 counts, hold for 2, exhale for 4.",
+      "Use a visual aid – a pinwheel, bubbles, or animated breathing guide.",
+      "Practice 5 complete breath cycles together.",
+      "Add a calming phrase: 'I am calm. I am safe.'",
+    ],
+    tips: "Practice during calm moments so the skill is available during dysregulation. A glitter jar can serve as a beautiful visual cue.",
+    difficulty: "Beginner",
+    frequency: "Daily (morning & evening)",
+    materials: "Pinwheel, bubbles, or glitter jar",
+  },
+];
 
-  const handleAddUpdate = () => {
-    bottomSheetRef.current?.open();
+// ─── Component ────────────────────────────────────────────────────────────────
+
+const TherapyScreen = () => {
+  const [completed, setCompleted] = useState<number[]>([]);
+  const [selectedActivity, setSelectedActivity] = useState<
+    (typeof therapyActivities)[0] | null
+  >(null);
+  const rbSheetRef = useRef<any>(null);
+
+  const toggleComplete = (id: number) => {
+    setCompleted((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
   };
 
-  const handleSubmitUpdate = () => {
-    // Handle update submission logic here
-    console.log("Update submitted:", updateText);
-    setUpdateText("");
-    bottomSheetRef.current?.close();
+  const openDetail = (activity: (typeof therapyActivities)[0]) => {
+    setSelectedActivity(activity);
+    rbSheetRef.current?.open();
   };
+
+  const progressPercent = (completed.length / therapyActivities.length) * 100;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView 
-        showsVerticalScrollIndicator={false}
+    <View style={styles.root}>
+      {/* ── Header ── */}
+      <View style={styles.headerBar}>
+        <View>
+          <Text style={styles.headerSub}>Good morning 🌤️</Text>
+          <Text style={styles.headerTitle}>Today's Therapy Plan</Text>
+        </View>
+        <View style={styles.progressBadge}>
+          <Text style={styles.progressBadgeNum}>{completed.length}</Text>
+          <Text style={styles.progressBadgeDen}>
+            /{therapyActivities.length}
+          </Text>
+        </View>
+      </View>
+
+      {/* ── Progress Bar ── */}
+      <View style={styles.progressBarOuter}>
+        <View style={[styles.progressBarFill, { width: `${progressPercent}%` as any }]} />
+      </View>
+      <Text style={styles.progressLabel}>
+        {completed.length === therapyActivities.length
+          ? "🎉 All activities complete!"
+          : `${therapyActivities.length - completed.length} activities remaining`}
+      </Text>
+
+      {/* ── Activity Cards ── */}
+      <ScrollView
         contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
       >
-        {/* Header Section */}
-        <View style={styles.header}>
-          <View style={styles.headerIconContainer}>
-            <Text style={styles.headerIcon}>🏥</Text>
+        {isTablet ? (
+          /* Tablet: 2-column grid */
+          <View style={styles.tabletGrid}>
+            {therapyActivities.map((item) => (
+              <ActivityCard
+                key={item.id}
+                item={item}
+                isCompleted={completed.includes(item.id)}
+                onToggle={toggleComplete}
+                onDetail={openDetail}
+                tablet
+              />
+            ))}
           </View>
-          <Text style={styles.title}>My Condition</Text>
-          <Text style={styles.subtitle}>
-            Information related to your clinical study
-          </Text>
-        </View>
-
-        {/* Compliance Notice */}
-        <View style={styles.infoBox}>
-          <View style={styles.infoIconContainer}>
-            <Text style={styles.infoIcon}>ℹ️</Text>
-          </View>
-          <Text style={styles.infoText}>
-            This information is part of a research study and does not provide
-            medical advice or diagnosis.
-          </Text>
-        </View>
-
-        {/* Condition Overview */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Text style={styles.cardIcon}>🔬</Text>
-            <Text style={styles.cardTitle}>Condition Being Studied</Text>
-          </View>
-          <Text style={styles.cardText}>
-            Memory and cognitive health related changes being observed during
-            this clinical study.
-          </Text>
-        </View>
-
-        {/* Symptoms Being Tracked */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Text style={styles.cardIcon}>📊</Text>
-            <Text style={styles.cardTitle}>Symptoms Being Tracked</Text>
-          </View>
-
-          {symptoms.map((symptom, index) => (
-            <View key={index} style={styles.symptomItem}>
-              <View style={styles.symptomIconContainer}>
-                <Text style={styles.symptomIcon}>{symptom.icon}</Text>
-              </View>
-              <Text style={styles.symptomText}>{symptom.text}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Participant Updates */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Text style={styles.cardIcon}>📝</Text>
-            <Text style={styles.cardTitle}>Your Updates</Text>
-          </View>
-
-          <View style={styles.updateInfoContainer}>
-            <View style={styles.updateRow}>
-              <Text style={styles.label}>Last update</Text>
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{lastUpdate}</Text>
-              </View>
-            </View>
-
-            <View style={styles.updateRow}>
-              <Text style={styles.label}>Total updates</Text>
-              <Text style={styles.value}>12</Text>
-            </View>
-          </View>
-
-          <TouchableOpacity 
-            style={styles.button}
-            onPress={handleAddUpdate}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.buttonIcon}>➕</Text>
-            <Text style={styles.buttonText}>Add New Update</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Guidance */}
-        <View style={styles.emergencyCard}>
-          <View style={styles.emergencyHeader}>
-            <Text style={styles.emergencyIcon}>⚠️</Text>
-            <Text style={styles.emergencyTitle}>Important Note</Text>
-          </View>
-          <Text style={styles.emergencyText}>
-            If you experience any concerning symptoms, please contact your
-            Study Team or seek emergency care when necessary.
-          </Text>
-          <TouchableOpacity style={styles.emergencyButton} activeOpacity={0.8}>
-            <Text style={styles.emergencyButtonText}>Contact Study Team</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.bottomSpacing} />
+        ) : (
+          /* Phone: single column */
+          therapyActivities.map((item) => (
+            <ActivityCard
+              key={item.id}
+              item={item}
+              isCompleted={completed.includes(item.id)}
+              onToggle={toggleComplete}
+              onDetail={openDetail}
+            />
+          ))
+        )}
       </ScrollView>
 
-      {/* Bottom Sheet */}
+      {/* ── Bottom Sheet ── */}
       <RBSheet
-        ref={bottomSheetRef}
-        height={480}
-        openDuration={250}
-        closeDuration={200}
+        ref={rbSheetRef}
+        height={isTablet ? height * 0.82 : height * 0.88}
+        openDuration={280}
+        closeDuration={220}
         customStyles={{
-          wrapper: {
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
-          },
+          wrapper: { backgroundColor: "rgba(10,10,30,0.45)" },
           container: {
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            paddingHorizontal: 20,
-            paddingBottom: 40,
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            backgroundColor: "#FAFBFF",
+            paddingBottom: 30,
           },
           draggableIcon: {
-            backgroundColor: "#D1D5DB",
-            width: 40,
+            backgroundColor: "#D0D5E8",
+            width: 48,
             height: 5,
-            marginTop: 12,
+            borderRadius: 3,
           },
         }}
+        draggable
       >
-        <View style={styles.bottomSheetContent}>
-          <Text style={styles.bottomSheetTitle}>Add Update</Text>
-          <Text style={styles.bottomSheetSubtitle}>
-            Share information about your condition or symptoms
-          </Text>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>How are you feeling today?</Text>
-            <TextInput
-              style={styles.textInput}
-              placeholder="Describe your symptoms, changes, or observations..."
-              placeholderTextColor="#9CA3AF"
-              multiline
-              numberOfLines={6}
-              value={updateText}
-              onChangeText={setUpdateText}
-              textAlignVertical="top"
-            />
-          </View>
-
-          <View style={styles.bottomSheetButtons}>
-            <TouchableOpacity
-              style={styles.cancelButton}
-              onPress={() => bottomSheetRef.current?.close()}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.cancelButtonText}>Cancel</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.submitButton}
-              onPress={handleSubmitUpdate}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.submitButtonText}>Submit Update</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        {selectedActivity && (
+          <DetailSheet
+            activity={selectedActivity}
+            isCompleted={completed.includes(selectedActivity.id)}
+            onToggle={() => {
+              toggleComplete(selectedActivity.id);
+              rbSheetRef.current?.close();
+            }}
+            onClose={() => rbSheetRef.current?.close()}
+          />
+        )}
       </RBSheet>
-    </SafeAreaView>
+    </View>
   );
 };
 
-MyConditionScreen.navigationOptions = navigationOptions;
+// ─── Activity Card ────────────────────────────────────────────────────────────
 
+interface CardProps {
+  item: (typeof therapyActivities)[0];
+  isCompleted: boolean;
+  onToggle: (id: number) => void;
+  onDetail: (item: (typeof therapyActivities)[0]) => void;
+  tablet?: boolean;
+}
 
+const ActivityCard: React.FC<CardProps> = ({
+  item,
+  isCompleted,
+  onToggle,
+  onDetail,
+  tablet,
+}) => {
+  return (
+    <View
+      style={[
+        styles.card,
+        tablet && styles.cardTablet,
+        isCompleted && styles.cardCompleted,
+      ]}
+    >
+      {/* Color accent bar */}
+      <View style={[styles.cardAccent, { backgroundColor: item.color }]} />
 
-export default MyConditionScreen;
+      {/* Emoji badge */}
+      <View style={[styles.emojiBadge, { backgroundColor: item.lightColor }]}>
+        <Text style={styles.emojiText}>{item.emoji}</Text>
+      </View>
+
+      <Text style={[styles.category, { color: item.color }]}>
+        {item.category}
+      </Text>
+      <Text style={[styles.title, tablet && styles.titleTablet]}>
+        {item.title}
+      </Text>
+
+      <View style={styles.metaRow}>
+        <Text style={styles.metaChip}>⏱ {item.duration}</Text>
+        <Text style={[styles.metaChip, { color: item.color, borderColor: item.lightColor, backgroundColor: item.lightColor }]}>
+          {item.difficulty}
+        </Text>
+      </View>
+
+      {tablet && (
+        <Text style={styles.descriptionPreview} numberOfLines={2}>
+          {item.description}
+        </Text>
+      )}
+
+      <View style={styles.cardActions}>
+        <TouchableOpacity
+          style={styles.detailBtn}
+          onPress={() => onDetail(item)}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.detailBtnText}>View Details</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.startBtn,
+            { backgroundColor: item.color },
+            isCompleted && styles.completedBtn,
+          ]}
+          onPress={() => onToggle(item.id)}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.startBtnText}>
+            {isCompleted ? "✅ Done" : "Start"}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
+// ─── Detail Sheet ─────────────────────────────────────────────────────────────
+
+interface DetailProps {
+  activity: (typeof therapyActivities)[0];
+  isCompleted: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+}
+
+const DetailSheet: React.FC<DetailProps> = ({
+  activity,
+  isCompleted,
+  onToggle,
+  onClose,
+}) => {
+  return (
+    <ScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={styles.sheetContent}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Header */}
+      <View style={styles.sheetHeader}>
+        <View
+          style={[styles.sheetEmojiBadge, { backgroundColor: activity.lightColor }]}
+        >
+          <Text style={styles.sheetEmoji}>{activity.emoji}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.sheetCategory, { color: activity.color }]}>
+            {activity.category}
+          </Text>
+          <Text style={styles.sheetTitle}>{activity.title}</Text>
+        </View>
+      </View>
+
+      {/* Meta chips */}
+      <View style={styles.sheetMetaRow}>
+        {[
+          { label: "⏱ Duration", value: activity.duration },
+          { label: "📈 Level", value: activity.difficulty },
+          { label: "🔁 Frequency", value: activity.frequency },
+        ].map((m) => (
+          <View
+            key={m.label}
+            style={[styles.sheetMetaChip, { borderColor: activity.lightColor, backgroundColor: activity.lightColor }]}
+          >
+            <Text style={styles.sheetMetaLabel}>{m.label}</Text>
+            <Text style={[styles.sheetMetaValue, { color: activity.color }]}>
+              {m.value}
+            </Text>
+          </View>
+        ))}
+      </View>
+
+      {/* Description */}
+      <View style={styles.sheetSection}>
+        <Text style={styles.sectionTitle}>About this Activity</Text>
+        <Text style={styles.sectionBody}>{activity.description}</Text>
+      </View>
+
+      {/* Steps */}
+      <View style={styles.sheetSection}>
+        <Text style={styles.sectionTitle}>Step-by-Step Guide</Text>
+        {activity.steps.map((step, i) => (
+          <View key={i} style={styles.stepRow}>
+            <View
+              style={[styles.stepNum, { backgroundColor: activity.color }]}
+            >
+              <Text style={styles.stepNumText}>{i + 1}</Text>
+            </View>
+            <Text style={styles.stepText}>{step}</Text>
+          </View>
+        ))}
+      </View>
+
+      {/* Materials */}
+      <View style={[styles.sheetSection, styles.materialsBox]}>
+        <Text style={styles.sectionTitle}>🧰 Materials Needed</Text>
+        <Text style={styles.sectionBody}>{activity.materials}</Text>
+      </View>
+
+      {/* Tips */}
+      <View style={[styles.sheetSection, styles.tipsBox, { borderLeftColor: activity.color }]}>
+        <Text style={[styles.sectionTitle, { color: activity.color }]}>
+          💡 Therapist Tip
+        </Text>
+        <Text style={styles.sectionBody}>{activity.tips}</Text>
+      </View>
+
+      {/* Actions */}
+      <View style={styles.sheetActions}>
+        <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
+          <Text style={styles.closeBtnText}>Close</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[
+            styles.markBtn,
+            { backgroundColor: isCompleted ? "#2ECC71" : activity.color },
+          ]}
+          onPress={onToggle}
+        >
+          <Text style={styles.markBtnText}>
+            {isCompleted ? "✅ Mark Incomplete" : "✔ Mark Complete"}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
+};
+
+TherapyScreen.navigationOptions = navigationOptions;
+
+export default TherapyScreen;
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: "#F0F7FF",
+    backgroundColor: "#F4F6FF",
   },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 10,
-  },
-  header: {
-    marginBottom: 20,
-    alignItems: "center",
-  },
-  headerIconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: "#E3F2FD",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  headerIcon: {
-    fontSize: 32,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#1565C0",
-    marginBottom: 6,
-    textAlign: "center",
-  },
-  subtitle: {
-    fontSize: 15,
-    color: "#64748B",
-    textAlign: "center",
-    paddingHorizontal: 20,
-  },
-  infoBox: {
-    backgroundColor: "#FFF9E6",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 20,
+
+  // Header
+  headerBar: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    borderLeftWidth: 4,
-    borderLeftColor: "#F59E0B",
-  },
-  infoIconContainer: {
-    marginRight: 12,
-    marginTop: 2,
-  },
-  infoIcon: {
-    fontSize: 20,
-  },
-  infoText: {
-    flex: 1,
-    fontSize: 14,
-    color: "#78350F",
-    lineHeight: 20,
-  },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: isTablet ? 40 : 22,
+    paddingTop: isTablet ? 48 : 56,
+    paddingBottom: 12,
+    backgroundColor: "#fff",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
+    shadowOffset: { width: 0, height: 2 },
     shadowRadius: 8,
     elevation: 3,
   },
-  cardHeader: {
+  headerSub: {
+    fontSize: isTablet ? 18 : 14,
+    color: "#8A90B0",
+    fontWeight: "500",
+    marginBottom: 2,
+  },
+  headerTitle: {
+    fontSize: isTablet ? 32 : 22,
+    fontWeight: "800",
+    color: "#1A1D3A",
+    letterSpacing: -0.5,
+  },
+  progressBadge: {
     flexDirection: "row",
+    alignItems: "baseline",
+    backgroundColor: "#EEF0FF",
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+  progressBadgeNum: {
+    fontSize: isTablet ? 32 : 24,
+    fontWeight: "800",
+    color: "#6C63FF",
+  },
+  progressBadgeDen: {
+    fontSize: isTablet ? 18 : 14,
+    fontWeight: "600",
+    color: "#9BA3CC",
+    marginLeft: 2,
+  },
+
+  // Progress bar
+  progressBarOuter: {
+    height: 6,
+    backgroundColor: "#E0E4F7",
+    marginHorizontal: isTablet ? 40 : 22,
+    marginTop: 16,
+    borderRadius: 3,
+    overflow: "hidden",
+  },
+  progressBarFill: {
+    height: "100%",
+    backgroundColor: "#6C63FF",
+    borderRadius: 3,
+  },
+  progressLabel: {
+    fontSize: isTablet ? 15 : 13,
+    color: "#8A90B0",
+    marginHorizontal: isTablet ? 40 : 22,
+    marginTop: 6,
+    marginBottom: 12,
+    fontWeight: "500",
+  },
+
+  // Scroll
+  scrollContent: {
+    paddingHorizontal: isTablet ? 40 : 18,
+    paddingBottom: 40,
+  },
+  tabletGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: 20,
+  },
+
+  // Card
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    marginBottom: 16,
+    padding: 20,
+    overflow: "hidden",
+    shadowColor: "#6C63FF",
+    shadowOpacity: 0.08,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  cardTablet: {
+    width: (width - 100) / 2,
+    marginBottom: 0,
+    padding: 28,
+  },
+  cardCompleted: {
+    opacity: 0.75,
+  },
+  cardAccent: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  emojiBadge: {
+    width: isTablet ? 64 : 48,
+    height: isTablet ? 64 : 48,
+    borderRadius: isTablet ? 18 : 14,
     alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+    marginTop: 8,
+  },
+  emojiText: {
+    fontSize: isTablet ? 30 : 22,
+  },
+  category: {
+    fontSize: isTablet ? 14 : 12,
+    fontWeight: "700",
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: isTablet ? 22 : 17,
+    fontWeight: "800",
+    color: "#1A1D3A",
+    marginBottom: 10,
+    lineHeight: isTablet ? 30 : 23,
+  },
+  titleTablet: {
+    fontSize: 22,
+  },
+  metaRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: isTablet ? 14 : 10,
+  },
+  metaChip: {
+    fontSize: isTablet ? 13 : 12,
+    color: "#6B7280",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    fontWeight: "600",
+    overflow: "hidden",
+  },
+  descriptionPreview: {
+    fontSize: 14,
+    color: "#6B7280",
+    lineHeight: 20,
     marginBottom: 14,
   },
-  cardIcon: {
-    fontSize: 24,
-    marginRight: 10,
+  cardActions: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 6,
   },
-  cardTitle: {
-    fontSize: 19,
-    fontWeight: "600",
-    color: "#1E293B",
+  detailBtn: {
     flex: 1,
+    borderWidth: 1.5,
+    borderColor: "#D0D5E8",
+    borderRadius: 12,
+    paddingVertical: isTablet ? 14 : 11,
+    alignItems: "center",
   },
-  cardText: {
-    fontSize: 15,
-    color: "#475569",
-    lineHeight: 22,
+  detailBtnText: {
+    fontSize: isTablet ? 15 : 13,
+    fontWeight: "700",
+    color: "#5A6080",
   },
-  symptomItem: {
+  startBtn: {
+    flex: 1,
+    borderRadius: 12,
+    paddingVertical: isTablet ? 14 : 11,
+    alignItems: "center",
+  },
+  completedBtn: {
+    backgroundColor: "#2ECC71",
+  },
+  startBtnText: {
+    fontSize: isTablet ? 15 : 13,
+    fontWeight: "800",
+    color: "#fff",
+  },
+
+  // Bottom Sheet Detail
+  sheetContent: {
+    paddingHorizontal: isTablet ? 40 : 24,
+    paddingTop: 8,
+    paddingBottom: 16,
+  },
+  sheetHeader: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    backgroundColor: "#F8FAFC",
-    borderRadius: 10,
+    gap: 16,
+    marginBottom: 20,
+  },
+  sheetEmojiBadge: {
+    width: isTablet ? 80 : 64,
+    height: isTablet ? 80 : 64,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sheetEmoji: {
+    fontSize: isTablet ? 40 : 32,
+  },
+  sheetCategory: {
+    fontSize: isTablet ? 14 : 12,
+    fontWeight: "700",
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+    marginBottom: 4,
+  },
+  sheetTitle: {
+    fontSize: isTablet ? 28 : 20,
+    fontWeight: "800",
+    color: "#1A1D3A",
+    lineHeight: isTablet ? 36 : 26,
+  },
+
+  sheetMetaRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 24,
+    flexWrap: "wrap",
+  },
+  sheetMetaChip: {
+    flex: 1,
+    minWidth: 100,
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: isTablet ? 14 : 10,
+    alignItems: "center",
+  },
+  sheetMetaLabel: {
+    fontSize: isTablet ? 12 : 11,
+    color: "#9BA3CC",
+    fontWeight: "600",
+    marginBottom: 3,
+  },
+  sheetMetaValue: {
+    fontSize: isTablet ? 16 : 14,
+    fontWeight: "800",
+  },
+
+  sheetSection: {
+    marginBottom: 20,
+  },
+  sectionTitle: {
+    fontSize: isTablet ? 18 : 15,
+    fontWeight: "800",
+    color: "#1A1D3A",
     marginBottom: 8,
   },
-  symptomIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#FFFFFF",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
+  sectionBody: {
+    fontSize: isTablet ? 16 : 14,
+    color: "#4B5270",
+    lineHeight: isTablet ? 26 : 22,
   },
-  symptomIcon: {
-    fontSize: 18,
-  },
-  symptomText: {
-    fontSize: 15,
-    color: "#334155",
-    flex: 1,
-  },
-  updateInfoContainer: {
-    marginBottom: 16,
-  },
-  updateRow: {
+
+  stepRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-  },
-  label: {
-    fontSize: 15,
-    color: "#64748B",
-  },
-  value: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#1E293B",
-  },
-  badge: {
-    backgroundColor: "#DBEAFE",
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  badgeText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#1E40AF",
-  },
-  button: {
-    backgroundColor: "#1E88E5",
-    paddingVertical: 16,
-    borderRadius: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#1E88E5",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-  buttonIcon: {
-    fontSize: 18,
-    marginRight: 8,
-  },
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  emergencyCard: {
-    backgroundColor: "#FEF2F2",
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#FECACA",
-  },
-  emergencyHeader: {
-    flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     marginBottom: 12,
-  },
-  emergencyIcon: {
-    fontSize: 24,
-    marginRight: 10,
-  },
-  emergencyTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#991B1B",
-  },
-  emergencyText: {
-    fontSize: 15,
-    color: "#7F1D1D",
-    lineHeight: 22,
-    marginBottom: 16,
-  },
-  emergencyButton: {
-    backgroundColor: "#DC2626",
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: "center",
-  },
-  emergencyButtonText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  bottomSpacing: {
-    height: 20,
-  },
-  bottomSheetContent: {
-    paddingTop: 20,
-  },
-  bottomSheetTitle: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: "#1E293B",
-    marginBottom: 6,
-  },
-  bottomSheetSubtitle: {
-    fontSize: 14,
-    color: "#64748B",
-    marginBottom: 24,
-  },
-  inputContainer: {
-    marginBottom: 24,
-  },
-  inputLabel: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#334155",
-    marginBottom: 10,
-  },
-  textInput: {
-    backgroundColor: "#F8FAFC",
-    borderRadius: 12,
-    padding: 16,
-    fontSize: 15,
-    color: "#1E293B",
-    minHeight: 140,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-  },
-  bottomSheetButtons: {
-    flexDirection: "row",
     gap: 12,
   },
-  cancelButton: {
+  stepNum: {
+    width: isTablet ? 30 : 24,
+    height: isTablet ? 30 : 24,
+    borderRadius: isTablet ? 15 : 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 1,
+  },
+  stepNumText: {
+    color: "#fff",
+    fontWeight: "800",
+    fontSize: isTablet ? 14 : 12,
+  },
+  stepText: {
     flex: 1,
-    backgroundColor: "#F1F5F9",
-    paddingVertical: 16,
-    borderRadius: 12,
+    fontSize: isTablet ? 15 : 14,
+    color: "#4B5270",
+    lineHeight: isTablet ? 24 : 21,
+  },
+
+  materialsBox: {
+    backgroundColor: "#F8F9FF",
+    padding: 16,
+    borderRadius: 16,
+  },
+  tipsBox: {
+    backgroundColor: "#FFFDF4",
+    padding: 16,
+    borderRadius: 16,
+    borderLeftWidth: 4,
+  },
+
+  sheetActions: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 12,
+  },
+  closeBtn: {
+    flex: 1,
+    borderWidth: 1.5,
+    borderColor: "#D0D5E8",
+    borderRadius: 14,
+    paddingVertical: isTablet ? 18 : 14,
     alignItems: "center",
   },
-  cancelButtonText: {
-    color: "#475569",
-    fontSize: 16,
-    fontWeight: "600",
+  closeBtnText: {
+    fontSize: isTablet ? 16 : 15,
+    fontWeight: "700",
+    color: "#5A6080",
   },
-  submitButton: {
-    flex: 1,
-    backgroundColor: "#1E88E5",
-    paddingVertical: 16,
-    borderRadius: 12,
+  markBtn: {
+    flex: 2,
+    borderRadius: 14,
+    paddingVertical: isTablet ? 18 : 14,
     alignItems: "center",
-    shadowColor: "#1E88E5",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 5,
   },
-  submitButtonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "600",
+  markBtnText: {
+    fontSize: isTablet ? 16 : 15,
+    fontWeight: "800",
+    color: "#fff",
   },
 });

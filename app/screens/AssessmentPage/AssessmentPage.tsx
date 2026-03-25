@@ -37,7 +37,7 @@ const AssessmentPage: NavStatelessComponent = () => {
             }}
             style={styles.innerSteps}
           >
-            <Text style={styles.titleText}>STEP 1: Mini-Mental State Examination (MMSE)</Text>
+            <Text style={styles.titleText}>STEP 1: Observation of Autism-Related Behaviors</Text>
             <Ionicons
               suppressHighlighting={true}
               name={"chevron-forward-outline"}
@@ -54,7 +54,7 @@ const AssessmentPage: NavStatelessComponent = () => {
             }}
             style={styles.innerSteps}
           >
-            <Text style={styles.titleText}>STEP 2: Montreal Cognitive Assessment (MoCA)</Text>
+            <Text style={styles.titleText}>Step 2: Communication & Language Development</Text>
             <Ionicons
               suppressHighlighting={true}
               name={"chevron-forward-outline"}
@@ -73,7 +73,7 @@ const AssessmentPage: NavStatelessComponent = () => {
             }}
             style={styles.innerSteps}
           >
-            <Text style={styles.titleText}>STEP 3: Clinical Dementia Rating (CDR) Scale</Text>
+            <Text style={styles.titleText}>Step 3: Sensory Sensitivities</Text>
             <Ionicons
               suppressHighlighting={true}
               name={"chevron-forward-outline"}
@@ -91,7 +91,7 @@ const AssessmentPage: NavStatelessComponent = () => {
             }}
             style={styles.innerSteps}
           >
-            <Text style={styles.titleText}>STEP 4: Functional Activities Questionnaire (FAQ)</Text>
+            <Text style={styles.titleText}>Step 4: Daily Living & Functional Skills</Text>
             <Ionicons
               suppressHighlighting={true}
               name={"chevron-forward-outline"}
@@ -109,7 +109,7 @@ const AssessmentPage: NavStatelessComponent = () => {
             }}
             style={styles.innerSteps}
           >
-            <Text style={styles.titleText}>STEP 5: Neuropsychiatric Inventory (NPI)</Text>
+            <Text style={styles.titleText}>Step 5: Social Engagement & Peer Interaction</Text>
             <Ionicons
               suppressHighlighting={true}
               name={"chevron-forward-outline"}
@@ -126,7 +126,7 @@ const AssessmentPage: NavStatelessComponent = () => {
             }}
             style={styles.innerSteps}
           >
-            <Text style={styles.titleText}>STEP 6: Geriatric Depression Scale (GDS)</Text>
+            <Text style={styles.titleText}>Step 6: Emotional Regulation & Coping Mechanisms</Text>
             <Ionicons
               suppressHighlighting={true}
               name={"chevron-forward-outline"}
@@ -183,12 +183,12 @@ const AssessmentPage: NavStatelessComponent = () => {
               onPress={() => {
                 navigator.openAssessmentSingle({
                   number: 1,
-                  title: "STEP 1: Mini-Mental State Examination (MMSE)",
+                  title: "STEP 1: Observation of Autism-Related Behaviors",
                 });
               }}
               style={styles.innerSteps}
             >
-              <Text style={styles.titleText}>STEP 1: Mini-Mental State Examination (MMSE)</Text>
+              <Text style={styles.titleText}>STEP 1: Observation of Autism-Related Behaviors</Text>
               <Ionicons
                 suppressHighlighting={true}
                 name={"chevron-forward-outline"}
@@ -207,12 +207,12 @@ const AssessmentPage: NavStatelessComponent = () => {
               onPress={() => {
                 navigator.openAssessmentSingle({
                   number: 2,
-                  title: "STEP 2: Montreal Cognitive Assessment (MoCA)",
+                  title: "Step 2: Communication & Language Development",
                 });
               }}
               style={styles.innerSteps}
             >
-              <Text style={styles.titleText}>STEP 2: Montreal Cognitive Assessment (MoCA)</Text>
+              <Text style={styles.titleText}>Step 2: Communication & Language Development</Text>
               <Ionicons
                 suppressHighlighting={true}
                 name={"chevron-forward-outline"}
@@ -230,12 +230,12 @@ const AssessmentPage: NavStatelessComponent = () => {
               onPress={() => {
                 navigator.openAssessmentSingle({
                   number: 3,
-                  title: "STEP 3: Clinical Dementia Rating (CDR) Scales",
+                  title: "Step 3: Sensory Sensitivities",
                 });
               }}
               style={styles.innerSteps}
             >
-              <Text style={styles.titleText}>STEP 3: Clinical Dementia Rating (CDR) Scales</Text>
+              <Text style={styles.titleText}>Step 3: Sensory Sensitivities</Text>
               <Ionicons
                 suppressHighlighting={true}
                 name={"chevron-forward-outline"}
@@ -253,13 +253,13 @@ const AssessmentPage: NavStatelessComponent = () => {
               onPress={() => {
                 navigator.openAssessmentSingle({
                   number: 4,
-                  title: "STEP 4: Functional Activities Questionnaire (FAQ)",
+                  title: "Step 4: Daily Living & Functional Skills",
                 });
               }}
               style={styles.innerSteps}
             >
               <Text style={styles.titleText}>
-                STEP 4: Functional Activities Questionnaire (FAQ)
+                Step 4: Daily Living & Functional Skills
               </Text>
               <Ionicons
                 suppressHighlighting={true}
@@ -278,12 +278,12 @@ const AssessmentPage: NavStatelessComponent = () => {
               onPress={() => {
                 navigator.openAssessmentSingle({
                   number: 5,
-                  title: "STEP 5: Neuropsychiatric Inventory (NPI)",
+                  title: "Step 5: Social Engagement & Peer Interaction",
                 });
               }}
               style={styles.innerSteps}
             >
-              <Text style={styles.titleText}>STEP 5: Neuropsychiatric Inventory (NPI)</Text>
+              <Text style={styles.titleText}>Step 5: Social Engagement & Peer Interaction</Text>
               <Ionicons
                 suppressHighlighting={true}
                 name={"chevron-forward-outline"}
@@ -300,12 +300,12 @@ const AssessmentPage: NavStatelessComponent = () => {
               onPress={() => {
                 navigator.openAssessmentSingle({
                   number: 6,
-                  title: "STEP 6: Geriatric Depression Scale (GDS)",
+                  title: "Step 6: Emotional Regulation & Coping Mechanisms",
                 });
               }}
               style={styles.innerSteps}
             >
-              <Text style={styles.titleText}>STEP 6: Geriatric Depression Scale (GDS)</Text>
+              <Text style={styles.titleText}>Step 6: Emotional Regulation & Coping Mechanisms</Text>
               <Ionicons
                 suppressHighlighting={true}
                 name={"chevron-forward-outline"}

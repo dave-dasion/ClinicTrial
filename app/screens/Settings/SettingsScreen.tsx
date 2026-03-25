@@ -69,7 +69,7 @@ const SettingsScreen: NavStatelessComponent = () => {
 
   const rowItems = [
     {
-      title: "Dashboard",
+      title: "Autism Support Needs Score",
       onPress: () => {
         navigation.push("PerformanceScore");
       },

@@ -25,23 +25,5 @@ export default StyleSheet.create({
     fontWeight:'500',
     color:'gray',
     // left:10
-  },
-  // Trial Tasks styles
-  taskItem: {
-    padding: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.grey,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  emptyState: {
-    alignItems: 'center',
-    marginTop: 40,
-  },
-  modalContainer: {
-    margin: 20,
-    backgroundColor: Colors.white,
-    borderRadius: 8,
-    padding: 16,
-  },
+  }
 });

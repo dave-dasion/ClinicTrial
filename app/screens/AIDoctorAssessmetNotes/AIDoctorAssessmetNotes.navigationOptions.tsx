@@ -12,7 +12,7 @@ const navigationOptions = (): StackNavigationOptions => ({
   },
   headerBackTitleVisible: false,
   headerTintColor: Colors.grey100,
-  headerTitle: () => <Text.Header>{'AI Health Notes'}</Text.Header>,
+  headerTitle: () => <Text.Header>{'AI Assessment Notes'}</Text.Header>,
 });
 
 export default navigationOptions;

@@ -13,7 +13,7 @@ const navigationOptions = ({navigation}): StackNavigationOptions => ({
   },
   headerBackTitleVisible: false,
   headerTintColor: Colors.grey100,
-  headerTitle: () => <Text.Header>{"Patient Dashboard"}</Text.Header>,
+  headerTitle: () => <Text.Header>{"Autism Support Needs Score"}</Text.Header>,
   headerRight: () => (
     <TouchableOpacity
       onPress={() => {

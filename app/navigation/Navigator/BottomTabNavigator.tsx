@@ -4,120 +4,133 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   View,
   Text,
-  TextInput,
   StyleSheet,
   Image,
   TouchableOpacity,
   Alert,
   Platform,
 } from "react-native";
+import Ionicons from "react-native-vector-icons/Ionicons";
+import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 
-import { TabBarIcon } from "components";
-import { t } from "utils";
 import { Colors } from "style";
-import { ImagesAssets } from "constant";
-import { Ionicons } from "@expo/vector-icons";
-import ElderlyCareHome from "screens/ElderlyCareHome";
+import { TabBarIcon } from "components";
 
 import ActNavigator from "./BottomTab/ActNavigator";
 import BudgetNavigator from "./BottomTab/BudgetNavigator";
 import EmissionsNavigator from "./BottomTab/EmissionsNavigator";
 import SettingsNavigator from "./BottomTab/SettingsNavigator";
 import AddEmissionNavigator from "./BottomTab/AddEmissionNavigator";
-import SpeechSummaryScreen from "screens/SpeechSummary/SpeechSummaryScreen";
 
 const BottomTab = createBottomTabNavigator();
 
+/* ================= UPDATED TAB OPTIONS ================= */
+
 const BudgetOptions = {
-  tabBarLabel: 'Trial Tasks',
-  tabBarIcon: ({ focused }) => (
-    <Ionicons name="list" size={24} color={focused ? Colors.AppColorSecondory : Colors.black50} />
+  tabBarLabel: "Assessment",
+  tabBarIcon: ({ focused }: any) => (
+    <MaterialCommunityIcons
+      name="clipboard-text-outline"
+      size={26}
+      color={focused ? Colors.AppColorSecondory : Colors.black50}
+    />
   ),
 };
 
 const EmissionsOptions = {
-  tabBarLabel: 'Study Results',
-  tabBarIcon: ({ focused }) => (
-    <Ionicons name="stats-chart" size={24} color={focused ? Colors.AppColorSecondory : Colors.black50} />
-  ),
-};
-
-const ActOptions = {
-  tabBarLabel: 'Care Plan',
-  tabBarIcon: ({ focused }) => (
-    <Ionicons name="calendar" size={24} color={focused ? Colors.AppColorSecondory : Colors.black50} />
-  ),
-};
-
-const SettingsOptions = {
-  tabBarLabel: 'Setting',
-  tabBarIcon: ({ focused }) => (
-    <Ionicons name="settings" size={24} color={focused ? Colors.AppColorSecondory : Colors.black50} />
+  tabBarLabel: "Screening",
+  tabBarIcon: ({ focused }: any) => (
+    <MaterialCommunityIcons
+      name="brain"
+      size={26}
+      color={focused ? Colors.AppColorSecondory : Colors.black50}
+    />
   ),
 };
 
 const AddEmissionOptions = {
   showLabel: false,
-  tabBarLabel: 'My Condition',
-  tabBarIcon: ({ focused }) => (
-    <Ionicons name="heart" size={24} color={focused ? Colors.AppColorSecondory : Colors.black50} />
+  tabBarLabel: "Therapy",
+  tabBarIcon: ({ focused }: any) => (
+    <FontAwesome5
+      name="hand-holding-heart"
+      size={22}
+      color={focused ? Colors.AppColorSecondory : Colors.black50}
+    />
   ),
 };
 
+const ActOptions = {
+  tabBarLabel: "Care Plan",
+  tabBarIcon: ({ focused }: any) => (
+    <MaterialCommunityIcons
+      name="heart-circle-outline"
+      size={26}
+      color={focused ? Colors.AppColorSecondory : Colors.black50}
+    />
+  ),
+};
+
+const SettingsOptions = {
+  tabBarLabel: "Settings",
+  tabBarIcon: ({ focused }: any) => (
+    <Ionicons
+      name="settings-outline"
+      size={26}
+      color={focused ? Colors.AppColorSecondory : Colors.black50}
+    />
+  ),
+};
+
+/* ================= NAVIGATOR ================= */
+
 const BottomTabNavigator = (): React.ReactElement => {
   const { bottom } = useSafeAreaInsets();
+
   return (
     <BottomTab.Navigator
       initialRouteName={"Act"}
-      screenOptions={({ route }) => ({
+      screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: Colors.black,
         tabBarInactiveTintColor: Colors.black50,
-        // tabBarLabel: ({ focused }) => (
-        //   <Text style={{ fontWeight: focused ? "bold" : "normal" }}>
-        //     {route.name} 1
-        //   </Text>
-        // ),
         tabBarBadgeStyle: {
           backgroundColor: Colors.white,
           borderTopWidth: 2,
           borderTopColor: Colors.primary10,
           paddingBottom: bottom / 2 + 6,
         },
-      })}
+      }}
     >
-      {/* name="Act" options={ActOptions} */}
+      <BottomTab.Screen
+        name="Act"
+        component={ActNavigator}
+        options={BudgetOptions}
+      />
 
-      {/* name="Act" component={ActNavigator} */}
-      {/* <BottomTab.Screen name="AssessmentPage" component={AssessmentPage} options={BudgetOptions} /> */}
-
-      <BottomTab.Screen name="Act" component={ActNavigator} options={BudgetOptions} />
-      {/* <BottomTab.Screen
-        name="ElderlyCareHome"
-        options={EmissionsOptions}
-        component={ElderlyCareHome}
-      /> */}
       <BottomTab.Screen
         name="EmissionsNavigator"
-        options={EmissionsOptions}
         component={EmissionsNavigator}
+        options={EmissionsOptions}
       />
 
       <BottomTab.Screen
         name="SpeechSummaryScreen"
-        options={AddEmissionOptions}
         component={AddEmissionNavigator}
+        options={AddEmissionOptions}
       />
-      {/* <BottomTab.Screen
-        name="AddEmissionNavigator"
-        options={AddEmissionOptions}
-        component={AddEmissionNavigator}
-      /> */}
-      <BottomTab.Screen name="BudgetNavigator" component={BudgetNavigator} options={ActOptions} />
+
+      <BottomTab.Screen
+        name="BudgetNavigator"
+        component={BudgetNavigator}
+        options={ActOptions}
+      />
+
       <BottomTab.Screen
         name="SettingsNavigator"
-        options={SettingsOptions}
         component={SettingsNavigator}
+        options={SettingsOptions}
       />
     </BottomTab.Navigator>
   );

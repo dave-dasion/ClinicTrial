@@ -198,7 +198,7 @@ const Stepper = (props) => {
             alignItems: "center",
           }}
         >
-          <Text style={{ color: currentStep === 0 ? "#ffffff" : Colors.black, fontSize: 18 }}>
+          <Text style={{ color: currentStep === 0 ? "Black" : Colors.white, fontSize: 18 }}>
             Back
           </Text>
         </TouchableOpacity>
@@ -214,7 +214,7 @@ const Stepper = (props) => {
             alignItems: "center",
           }}
         >
-          <Text style={{ color: currentStep === 7 ? "#ffffff" : Colors.black, fontSize: 18 }}>
+          <Text style={{ color: currentStep === 7 ? "Black" : Colors.white, fontSize: 18 }}>
             Next
           </Text>
         </TouchableOpacity>

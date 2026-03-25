@@ -1,9 +1,18 @@
 import { useRoute } from "@react-navigation/native";
-import React from "react";
-import { ScrollView, View, Text, StyleSheet } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { 
+  ScrollView, 
+  View, 
+  Text, 
+  StyleSheet, 
+  useWindowDimensions, 
+  Animated 
+} from "react-native";
+
 import { Colors } from "style";
-import navigationOptions from "./BillingDetails.navigationOptions";
 import { NavStatelessComponent } from "interfaces";
+
+import navigationOptions from "./BillingDetails.navigationOptions";
 
 interface BillingDetail {
   cpt4?: string;
@@ -25,7 +34,32 @@ interface BillingItem {
 
 const BillingDetails: NavStatelessComponent = () => {
   const route = useRoute<any>();
-  
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 768;
+
+  // Animation Refs
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(30)).current;
+
+  useEffect(() => {
+    // Reset and Start animation every time the component visits/mounts
+    fadeAnim.setValue(0);
+    slideAnim.setValue(30);
+    
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        tension: 20,
+        useNativeDriver: true,
+      })
+    ]).start();
+  }, []);
+
   const { billingItem }: { billingItem: BillingItem } = route.params || {};
   
   if (!billingItem) {
@@ -45,56 +79,47 @@ const BillingDetails: NavStatelessComponent = () => {
   }, 0);
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
     });
   };
 
   const renderDetailItem = (detail: BillingDetail, index: number) => {
     return (
-      <View key={index} style={styles.detailCard}>
+      <View 
+        key={index} 
+        style={[
+          styles.detailCard, 
+          isTablet ? styles.tabletCard : styles.mobileCard
+        ]}
+      >
         <View style={styles.detailHeader}>
-          {detail.cpt4 && (
-            <View style={styles.codeContainer}>
-              <Text style={styles.codeLabel}>CPT4</Text>
-              <Text style={styles.codeValue}>{detail.cpt4}</Text>
-            </View>
-          )}
-          {detail.icd10 && (
-            <View style={styles.codeContainer}>
-              <Text style={styles.codeLabel}>ICD10</Text>
-              <Text style={styles.codeValue}>{detail.icd10}</Text>
-            </View>
-          )}
-          <View style={styles.amountContainer}>
-            <Text style={styles.amountValue}>${parseFloat(detail.amount).toFixed(2)}</Text>
+          <View style={styles.badgeRow}>
+            {detail.cpt4 && (
+              <View style={[styles.cptBadge, isTablet && { padding: 8 }]}>
+                <Text style={[styles.badgeText, isTablet && { fontSize: 14 }]}>CPT: {detail.cpt4}</Text>
+              </View>
+            )}
+            {detail.icd10 && (
+              <View style={[styles.icdBadge, isTablet && { padding: 8 }]}>
+                <Text style={[styles.badgeText, isTablet && { fontSize: 14 }]}>ICD: {detail.icd10}</Text>
+              </View>
+            )}
           </View>
+          <Text style={[styles.amountValue, isTablet && { fontSize: 24 }]}>${parseFloat(detail.amount).toFixed(2)}</Text>
         </View>
 
-        <View style={styles.detailBody}>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Provider:</Text>
-            <Text style={styles.detailValue}>{billingItem.doctorName}</Text>
+        <View style={[styles.detailBody, isTablet && { gap: 8 }]}>
+          <Text style={[styles.detailSubText, isTablet && { fontSize: 16 }]}>Provider: {billingItem.doctorName}</Text>
+          <Text style={[styles.detailSubText, isTablet && { fontSize: 16 }]}>Date: {formatDate(detail.date)}</Text>
+          <View style={[styles.unitRow, isTablet && { paddingTop: 12 }]}>
+            <Text style={[styles.detailSubText, isTablet && { fontSize: 16 }]}>Units: {detail.units}</Text>
+            {detail.copay && parseFloat(detail.copay) > 0 && (
+              <Text style={[styles.copayText, isTablet && { fontSize: 16 }]}>Copay: ${parseFloat(detail.copay).toFixed(2)}</Text>
+            )}
           </View>
-          
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Service Date:</Text>
-            <Text style={styles.detailValue}>{formatDate(detail.date)}</Text>
-          </View>
-          
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Units:</Text>
-            <Text style={styles.detailValue}>{detail.units}</Text>
-          </View>
-
-          {detail.copay && parseFloat(detail.copay) > 0 && (
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Copay:</Text>
-              <Text style={styles.copayValue}>${parseFloat(detail.copay).toFixed(2)}</Text>
-            </View>
-          )}
         </View>
       </View>
     );
@@ -102,42 +127,54 @@ const BillingDetails: NavStatelessComponent = () => {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Patient Header */}
-      <View style={styles.headerCard}>
-        <Text style={styles.patientName}>{billingItem.patientName}</Text>
-        <Text style={styles.visitDate}>Visit Date: {formatDate(billingItem.date)}</Text>
-        <Text style={styles.primaryDoctor}>Primary Provider: {billingItem.doctorName}</Text>
-      </View>
-
-      {/* Service Details */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Service Details</Text>
-        <Text style={styles.itemCount}>{billingItem.details.length} items</Text>
-      </View>
-
-      {billingItem.details.map(renderDetailItem)}
-
-      {/* Summary */}
-      <View style={styles.summaryCard}>
-        <Text style={styles.summaryTitle}>Billing Summary</Text>
+      <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
         
-        <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Subtotal:</Text>
-          <Text style={styles.summaryValue}>${totalAmount.toFixed(2)}</Text>
-        </View>
-
-        {totalCopay > 0 && (
-          <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Total Copay:</Text>
-            <Text style={styles.copaySummaryValue}>${totalCopay.toFixed(2)}</Text>
+        {/* Modern Header Section */}
+        <View style={[styles.headerCard, isTablet && styles.tabletHeader]}>
+          <View>
+            <Text style={[styles.patientName, isTablet && { fontSize: 36 }]}>{billingItem.patientName}</Text>
+            <Text style={[styles.visitDate, isTablet && { fontSize: 18 }]}>Visit: {formatDate(billingItem.date)}</Text>
           </View>
-        )}
-
-        <View style={[styles.summaryRow, styles.totalRow]}>
-          <Text style={styles.totalLabel}>Total Amount:</Text>
-          <Text style={styles.totalValue}>${totalAmount.toFixed(2)}</Text>
+          <View style={[styles.doctorChip, isTablet && { paddingHorizontal: 20, paddingVertical: 10 }]}>
+            <Text style={[styles.doctorChipText, isTablet && { fontSize: 16 }]}>Dr. {billingItem.doctorName.split(" ").pop()}</Text>
+          </View>
         </View>
-      </View>
+
+        <View style={[styles.sectionHeader, isTablet && { paddingHorizontal: 32, marginVertical: 20 }]}>
+          <Text style={[styles.sectionTitle, isTablet && { fontSize: 24 }]}>Service Details</Text>
+          <View style={[styles.countBadge, isTablet && { paddingHorizontal: 12, borderRadius: 14 }]}>
+             <Text style={[styles.countText, isTablet && { fontSize: 16 }]}>{billingItem.details.length}</Text>
+          </View>
+        </View>
+
+        {/* Dynamic Grid Layout */}
+        <View style={isTablet ? styles.tabletGrid : styles.mobileGrid}>
+          {billingItem.details.map(renderDetailItem)}
+        </View>
+
+        {/* Enhanced Summary Section */}
+        <View style={[styles.summaryCard, isTablet && styles.tabletSummary]}>
+          <Text style={[styles.summaryTitle, isTablet && { fontSize: 24, marginBottom: 20 }]}>Total Summary</Text>
+          <View style={styles.summaryDivider} />
+          
+          <View style={[styles.summaryRow, isTablet && { marginBottom: 15 }]}>
+            <Text style={[styles.summaryLabel, isTablet && { fontSize: 18 }]}>Subtotal</Text>
+            <Text style={[styles.summaryValue, isTablet && { fontSize: 18 }]}>${totalAmount.toFixed(2)}</Text>
+          </View>
+
+          {totalCopay > 0 && (
+            <View style={[styles.summaryRow, isTablet && { marginBottom: 15 }]}>
+              <Text style={[styles.summaryLabel, isTablet && { fontSize: 18 }]}>Total Copay</Text>
+              <Text style={[styles.summaryValue, isTablet && { fontSize: 18, color: "#e74c3c" }]}>-${totalCopay.toFixed(2)}</Text>
+            </View>
+          )}
+
+          <View style={[styles.totalContainer, isTablet && { marginTop: 25, paddingTop: 25 }]}>
+            <Text style={[styles.totalLabel, isTablet && { fontSize: 28 }]}>Total Due</Text>
+            <Text style={[styles.totalValue, isTablet && { fontSize: 32 }]}>${totalAmount.toFixed(2)}</Text>
+          </View>
+        </View>
+      </Animated.View>
     </ScrollView>
   );
 };
@@ -145,186 +182,202 @@ const BillingDetails: NavStatelessComponent = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: "#F0F2F5",
   },
   headerCard: {
-    backgroundColor: Colors.white,
+    backgroundColor: "#2D3436",
     margin: 16,
-    padding: 20,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    padding: 24,
+    borderRadius: 20,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  tabletHeader: {
+    marginHorizontal: 32,
+    marginTop: 32,
+    padding: 40,
   },
   patientName: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#2c3e50',
-    marginBottom: 8,
+    fontSize: 26,
+    fontWeight: "bold",
+    color: "#FFFFFF",
   },
   visitDate: {
-    fontSize: 16,
-    color: '#7f8c8d',
-    marginBottom: 4,
-  },
-  primaryDoctor: {
-    fontSize: 16,
-    color: '#34495e',
-    fontWeight: '500',
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginHorizontal: 16,
-    marginBottom: 12,
-    marginTop: 8,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#2c3e50',
-  },
-  itemCount: {
     fontSize: 14,
-    color: '#95a5a6',
-    fontStyle: 'italic',
+    color: "#BDC3C7",
+    marginTop: 4,
   },
-  detailCard: {
-    backgroundColor: Colors.white,
-    marginHorizontal: 16,
-    marginBottom: 12,
-    borderRadius: 10,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  detailHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  codeContainer: {
-    backgroundColor: '#ecf0f1',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-    marginRight: 8,
-  },
-  codeLabel: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#7f8c8d',
-    textTransform: 'uppercase',
-  },
-  codeValue: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2c3e50',
-  },
-  amountContainer: {
-    backgroundColor: '#e8f5e8',
+  doctorChip: {
+    backgroundColor: "rgba(255,255,255,0.15)",
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 20,
+  },
+  doctorChipText: {
+    color: "#FFF",
+    fontWeight: "600",
+    fontSize: 12,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    marginVertical: 10,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#2d3436",
+  },
+  countBadge: {
+    backgroundColor: "#dfe6e9",
+    marginLeft: 10,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+  },
+  countText: {
+    fontSize: 12,
+    fontWeight: "bold",
+    color: "#636e72",
+  },
+  mobileGrid: {
+    paddingHorizontal: 16,
+  },
+  tabletGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: 24,
+  },
+  mobileCard: {
+    width: "100%",
+  },
+  tabletCard: {
+    width: "47%",
+    margin: "1.5%",
+    padding: 24,
+  },
+  detailCard: {
+    backgroundColor: "#FFFFFF",
+    marginBottom: 16,
+    borderRadius: 15,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: "#E1E8EE",
+  },
+  detailHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 12,
+  },
+  badgeRow: {
+    flexDirection: "row",
+  },
+  cptBadge: {
+    backgroundColor: "#E3F2FD",
+    padding: 5,
+    borderRadius: 6,
+    marginRight: 6,
+  },
+  icdBadge: {
+    backgroundColor: "#F3E5F5",
+    padding: 5,
+    borderRadius: 6,
+  },
+  badgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#1976D2",
   },
   amountValue: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#27ae60',
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#2ECC71",
   },
   detailBody: {
-    borderTopWidth: 1,
-    borderTopColor: '#ecf0f1',
-    paddingTop: 12,
+    gap: 4,
   },
-  detailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
+  detailSubText: {
+    fontSize: 13,
+    color: "#636e72",
   },
-  detailLabel: {
-    fontSize: 14,
-    color: '#7f8c8d',
-    fontWeight: '500',
+  unitRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 4,
+    borderTopWidth: 0.5,
+    borderTopColor: "#f1f2f6",
+    paddingTop: 8,
   },
-  detailValue: {
-    fontSize: 14,
-    color: '#2c3e50',
-    fontWeight: '600',
-  },
-  copayValue: {
-    fontSize: 14,
-    color: '#e74c3c',
-    fontWeight: '600',
+  copayText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#e74c3c",
   },
   summaryCard: {
-    backgroundColor: Colors.white,
+    backgroundColor: "#FFFFFF",
     margin: 16,
-    padding: 20,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    borderLeftWidth: 4,
-    borderLeftColor: '#3498db',
+    padding: 24,
+    borderRadius: 20,
+    borderTopWidth: 5,
+    borderTopColor: "#2ECC71",
+  },
+  tabletSummary: {
+    marginHorizontal: 32,
+    marginTop: 40,
+    marginBottom: 40,
+    padding: 40,
   },
   summaryTitle: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#2c3e50',
-    marginBottom: 16,
+    fontWeight: "700",
+    marginBottom: 12,
+  },
+  summaryDivider: {
+    height: 1,
+    backgroundColor: "#f1f2f6",
+    marginBottom: 15,
   },
   summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 10,
   },
   summaryLabel: {
-    fontSize: 16,
-    color: '#34495e',
+    color: "#636e72",
+    fontSize: 15,
   },
   summaryValue: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#2c3e50',
+    fontWeight: "600",
+    fontSize: 15,
   },
-  copaySummaryValue: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#e74c3c',
-  },
-  totalRow: {
-    borderTopWidth: 2,
-    borderTopColor: '#3498db',
-    paddingTop: 12,
-    marginTop: 8,
+  totalContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 15,
+    paddingTop: 15,
+    borderTopWidth: 1,
+    borderTopStyle: "dashed",
+    borderTopColor: "#dfe6e9",
   },
   totalLabel: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#2c3e50',
+    fontSize: 20,
+    fontWeight: "bold",
   },
   totalValue: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#27ae60',
+    fontSize: 22,
+    fontWeight: "900",
+    color: "#2ECC71",
   },
   errorText: {
-    fontSize: 16,
-    color: '#e74c3c',
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: 50,
+    color: "#e74c3c",
   },
 });
 

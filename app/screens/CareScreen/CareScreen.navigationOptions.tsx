@@ -26,7 +26,7 @@ import { useNavigation } from "@react-navigation/native";
 
 const navigationOptions = ({ navigation }): StackNavigationOptions => {
   // Dynamic title (can be passed through route params)
-  const title = '';
+  const title = 'Doctor Assessment';
 
   return {
     headerShown: true,
@@ -39,7 +39,7 @@ const navigationOptions = ({ navigation }): StackNavigationOptions => {
         fontSize: 20,
         fontWeight: 'bold',
       }}>
-        {title}
+        {t("ACT_SCREEN_TITLE")}
       </Text>
     ),
     headerRight: () => (

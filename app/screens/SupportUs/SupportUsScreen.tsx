@@ -91,7 +91,7 @@ const SupportUsScreen: NavStatelessComponent = () => {
           <Text.H2 style={styles.title}>{t("SUPPORT_US_SCREEN_WHY_DONATE_TITLE")}</Text.H2>
           <Text.Secondary>
             Dasion, proudly backed by <Text.Primary style={styles.boldText}>NSF SBI </Text.Primary>
-            continues to innovate in health-focused projects like ElderCare, even when they’re not
+            continues to innovate in health-focused projects like AutismCare, even when they’re not
             yet financially sustainable.
           </Text.Secondary>
           <Text.Secondary style={{ top: 5 }}>
@@ -136,7 +136,7 @@ const SupportUsScreen: NavStatelessComponent = () => {
                     >
                       <Text.H3
                         style={{
-                          color: "black",
+                          color: "white",
                           textAlign: "center",
                           padding: 12,
                           fontSize: 18,

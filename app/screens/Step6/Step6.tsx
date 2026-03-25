@@ -8,12 +8,12 @@ import StorageHelper from "utils/StorageHelper";
 
 const Step6 = () => {
   const symptoms = [
-    { text: "Do you feel that your life is empty?", c1: "Y", c2: "N" },
-    { text: "Do you often feel helpless?", c1: "Y", c2: "N" },
-    { text: "Do you prefer to stay at home rather than going out?", c1: "Y", c2: "N" },
-    { text: "Do you feel happy most of the time?", c1: "Y", c2: "N" },
-  ];
-
+  { "text": "Does the individual show frequent emotional outbursts or meltdowns?", "c1": "Y", "c2": "N" },
+  { "text": "Is the individual able to self-regulate with or without prompts?", "c1": "Y", "c2": "N" },
+  { "text": "Are there signs of anxiety, sadness, or frustration in daily routines?", "c1": "Y", "c2": "N" },
+  { "text": "Is there support in place for emotional regulation (e.g., visual schedules, breaks)?", "c1": "Y", "c2": "N" },
+  { "text": "Does the individual engage in self-harming or aggressive behavior?", "c1": "Y", "c2": "N" }
+];
   const [symptomsList, setSymptomsList] = useState([]);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ const Step6 = () => {
           />
         </TouchableOpacity>
       </View>
-      <Text style={styles.StepText}>{"STEP 6: Geriatric Depression Scale (GDS)"}</Text>
+      <Text style={styles.StepText}>{"Step 6: Emotional Regulation & Coping Mechanisms"}</Text>
       <ScrollView>
         <View style={styles.symptomsContainer}>
           {/* <Text style={styles.HeaderText}>{'Best eye response (E) '}</Text> */}

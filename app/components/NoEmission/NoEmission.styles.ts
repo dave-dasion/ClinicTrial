@@ -19,11 +19,11 @@ export default StyleSheet.create({
   paragraph: {
     textAlign: "center",
     paddingVertical: 4,
-    bottom:20
+    bottom: 20
   },
   header: {
     paddingVertical: 14,
-    bottom:20
+    bottom: 20
   },
   button: {
     marginVertical: 0,

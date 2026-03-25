@@ -13,7 +13,7 @@ const navigationOptions = (): StackNavigationOptions => ({
     headerBackTitleVisible: false,
     headerTintColor: Colors.grey100,
   // headerBackTitle: null,
-  headerTitle: () => <Text.Header style={Layout.androidNavTitle}>{'Tell your story'}</Text.Header>,
+  headerTitle: () => <Text.Header style={Layout.androidNavTitle}>{'Your story'}</Text.Header>,
 });
 
 export default navigationOptions; 

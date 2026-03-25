@@ -7,41 +7,42 @@ const Height = Dimensions.get('window').height;
 export default StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.white
   },
   circleView: {
     height: 90,
     width: 90,
     borderRadius: 45,
     backgroundColor: Colors.AppColor,
-    marginTop:'-12%',
+    marginTop:'-15%',
     justifyContent: "center",
     alignItems: 'center'
   },
   microphoneIcon: {
     height: 60,
     width: 60,
-    resizeMode: 'contain'
+    resizeMode: 'contain',
+    tintColor:Colors.white
   },
   headerText: {
     fontSize: 27,
     fontFamily: Font.FontWeight.Bold,
-    color: Colors.black,
+    color: Colors.white,
     // marginLeft: '13%',
     // marginTop: '8%',
     // alignSelf: "center",
     textAlign:'center'
   },
   firstText: {
-    fontSize: 35,
+    fontSize: 45,
     fontFamily: Font.FontWeight.Bold,
     color: Colors.black,
     // marginLeft: '13%',
-    marginTop: 10,
+    marginTop: '8%',
     textAlign:'center'
   },
   secondText: {
-    fontSize: 35,
+    fontSize: 45,
     fontFamily: Font.FontWeight.Bold,
     color: Colors.black,
     // marginLeft: '13%',
@@ -50,11 +51,11 @@ export default StyleSheet.create({
     // fontWeight:'100'
   },
   musicWaveIcon: {
-    height: 250,
+    height: 300,
     width: 300,
     resizeMode: 'contain',
     tintColor: Colors.black,
-    top: -70,
+    top: -90,
     alignSelf: 'center'
   },
   rowView: {
@@ -92,8 +93,7 @@ export default StyleSheet.create({
     marginLeft: '5%'
   },
   imgBackGround: {
-    height: Height-100 , width: '100%',alignSelf: 'center'
-    
+    height: Height - 100, width: '100%'
   },
   PlayRowView: {
     flexDirection: "row",

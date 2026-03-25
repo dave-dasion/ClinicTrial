@@ -21,6 +21,17 @@ const ImageDetails: NavStatelessComponent = () => {
   const { data } = route?.params;
   return (
     <ScrollView style={styles.container}>
+      {/* Reward Message Section */}
+      {data.header === "Learn Saying Aaah" && (
+        <>
+          <View style={styles.marginView} />
+          <View style={styles.rewardContainer}>
+            <Text style={styles.rewardText}>
+              🎯 If the child completes and wins after trying 5 words, we will let him play another game as a reward. The other games are not clickable until he wins.
+            </Text>
+          </View>
+        </>
+      )}
       <Text style={styles.header}>{data.header}</Text>
       <Text style={styles.subHeader}>{data.subHeaderText}</Text>
       <View style={{ alignItems: "center", marginTop: "5%" }}>
@@ -36,7 +47,16 @@ const ImageDetails: NavStatelessComponent = () => {
           />
         </TouchableOpacity>
       </View>
-      <View></View>
+
+      {data.header === "Learn Saying Aaah" && (
+        <View style={{
+          alignItems: 'center'
+        }}>
+          <Image
+            style={{ height: height / 5, width: width / 2, resizeMode: "contain" }}
+            source={data?.imageUrl}
+          />
+        </View>)}
       <View style={{ marginTop: "12%" }}>
         <Text style={styles.thirdHead}>{"How It Works:"}</Text>
         <View style={styles.marginView} />
@@ -63,6 +83,8 @@ const ImageDetails: NavStatelessComponent = () => {
             </View>
           );
         })}
+
+
       </View>
 
       <View style={{ height: 50 }}></View>
@@ -111,5 +133,20 @@ const styles = StyleSheet.create({
   },
   marginView: {
     marginTop: "3%",
+  },
+  // New styles for reward message
+  rewardContainer: {
+    backgroundColor: '#E8F5E8', // Light green background
+    borderRadius: 8,
+    padding: 15,
+    marginTop: 5,
+    borderLeftWidth: 4,
+    borderLeftColor: '#4CAF50', // Green accent
+  },
+  rewardText: {
+    fontSize: 17,
+    color: '#2E7D32', // Dark green text
+    fontWeight: '500',
+    lineHeight: 18,
   },
 });

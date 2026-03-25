@@ -209,7 +209,7 @@ const CreateStory = () => {
           colors={["#e52d27", "#c7170b"]}
           style={styles.button}
         >
-          <Text style={styles.buttonText}>{"Create Your Story"}</Text>
+          <Text style={styles.buttonText}>{"Create "}</Text>
         </LinearGradient>
       </TouchableOpacity>
 

@@ -39,7 +39,7 @@ export default {
   black: "#0F0F0F",
   orange:"#c54e3c",
   // AppColor:'#ff4823'
-  AppColor:'#7eb7f5ff',
-  AppColorSecondory:'#7eb7f5ff'
+  AppColor:'#16baac',
+  AppColorSecondory:'#16baac'
 
 };

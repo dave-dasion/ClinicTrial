@@ -32,11 +32,9 @@ const RemainderScreen = ({ navigation }) => {
       bottomSheetAddNewRemainderRef.current.open();
     }
   };
-  
   useEffect(() => {
     navigation.setOptions(navigationOptions(openBottomSheet));
   }, [navigation]);
-  
   const handleChange = (inputText) => {
     setText(inputText);
   };
@@ -131,11 +129,13 @@ const RemainderScreen = ({ navigation }) => {
 
   const handleDateConfirm = (date) => {
     setSelectedDate(date);
+
     setDatePickerVisible(false);
   };
 
   const handleTimeConfirm = (time) => {
     setSelectedTime(time);
+
     setTimePickerVisible(false);
   };
 
@@ -156,13 +156,18 @@ const RemainderScreen = ({ navigation }) => {
 
   const renderRightActions = (id: string) => (
     <TouchableOpacity
-      style={styles.deleteButton}
+      style={{
+        backgroundColor: "red",
+        justifyContent: "center",
+        alignItems: "center",
+        width: 80,
+        height: "100%",
+      }}
       onPress={() => {
         handleDelete(id);
       }}
     >
-      <MaterialCommunityIcons name="delete" color="white" size={24} />
-      <Text style={styles.deleteButtonText}>Delete</Text>
+      <Text style={{ color: "white", fontWeight: "bold" }}>Delete</Text>
     </TouchableOpacity>
   );
 
@@ -179,49 +184,34 @@ const RemainderScreen = ({ navigation }) => {
     await AsyncStorage.setItem("RemainderList", JSON.stringify(updatedList));
   };
 
-  const renderEmptyState = () => (
-    <View style={styles.emptyStateContainer}>
-      <MaterialCommunityIcons name="bell-outline" size={80} color="#E0E0E0" />
-      <Text style={styles.emptyStateTitle}>No Reminders Yet</Text>
-      <Text style={styles.emptyStateSubtitle}>
-        Tap the + button to create your first reminder
-      </Text>
-    </View>
-  );
-
   return (
-    <View style={styles.mainContainer}>
-      <GestureHandlerRootView style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
+      <GestureHandlerRootView>
         <FlatList
           style={styles.container}
           data={RemainderList}
           keyExtractor={({ id }) => id}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={RemainderList.length === 0 ? styles.emptyListContainer : styles.listContainer}
-          ListEmptyComponent={renderEmptyState}
           renderItem={({ item }) => {
             return (
               <Swipeable renderRightActions={() => renderRightActions(item.id)}>
-                <View style={styles.reminderCard}>
-                  <View style={styles.reminderIconContainer}>
-                    <MaterialCommunityIcons name="bell" size={24} color={Colors.AppColor} />
+                <View
+                  style={{
+                    borderBottomWidth: 1,
+                    borderBottomColor: "lightgray",
+                    paddingVertical: 10,
+                  }}
+                >
+                  <View style={{ flexDirection: "row" }}>
+                    <Text style={{ color: "gray" }}>Reminder Title :- </Text>
+                    <Text>{item.title}</Text>
                   </View>
-                  <View style={styles.reminderContent}>
-                    <Text style={styles.reminderTitle}>{item.title}</Text>
-                    <View style={styles.reminderDetails}>
-                      <View style={styles.dateTimeRow}>
-                        <MaterialCommunityIcons name="calendar" size={16} color="#666" />
-                        <Text style={styles.reminderDate}>{item.date}</Text>
-                      </View>
-                      <View style={styles.dateTimeRow}>
-                        <MaterialCommunityIcons name="clock-outline" size={16} color="#666" />
-                        <Text style={styles.reminderTime}>{item.time}</Text>
-                      </View>
-                    </View>
+                  <View style={{ flexDirection: "row" }}>
+                    <Text style={{ color: "gray" }}>Reminder Date :- </Text>
+                    <Text>{item.date}</Text>
                   </View>
-                  <View style={styles.swipeIndicator}>
-                    <Text style={styles.swipeText}>Swipe left</Text>
-                    <MaterialCommunityIcons name="chevron-left" size={16} color="#ccc" />
+                  <View style={{ flexDirection: "row" }}>
+                    <Text style={{ color: "gray" }}>Reminder Time :- </Text>
+                    <Text>{item.time}</Text>
                   </View>
                 </View>
               </Swipeable>
@@ -229,76 +219,58 @@ const RemainderScreen = ({ navigation }) => {
           }}
         />
       </GestureHandlerRootView>
-      
       <RBSheet
         ref={bottomSheetAddNewRemainderRef}
         draggable={false}
         customStyles={{
           wrapper: {
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            backgroundColor: "rgba(0, 0, 0, 0.4)",
           },
           container: {
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            paddingTop: 10,
+            borderRadius: 10,
           },
         }}
-        height={420}
+        height={320}
       >
         <View style={styles.bottomSheetView}>
-          <View style={styles.bottomSheetHeader}>
-            <View style={styles.dragHandle} />
-            <TouchableOpacity
-              onPress={() => bottomSheetAddNewRemainderRef.current.close()}
-              style={styles.closeButton}
-            >
-              <MaterialCommunityIcons name="close" color="#666" size={20} />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            onPress={() => bottomSheetAddNewRemainderRef.current.close()}
+            style={styles.closeView}
+          >
+            <MaterialCommunityIcons name="close" color={"black"} size={15} />
+          </TouchableOpacity>
 
-          <Text style={styles.bottomSheetTitle}>Create New Reminder</Text>
-
-          <TextInput
-            style={styles.titleInput}
-            onChangeText={handleChange}
-            value={text}
-            placeholder="What would you like to be reminded about?"
-            placeholderTextColor="#999"
-            multiline={true}
-            maxLength={100}
-          />
-
-          <View style={styles.dateTimeContainer}>
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 20 }}>
             <TouchableOpacity
               onPress={() => handleDatePickerOpen()}
-              style={styles.dateTimeButton}
+              style={{ flex: 1, height: 80 }}
             >
-              <View style={styles.dateTimeIconContainer}>
-                <MaterialCommunityIcons name="calendar" color={Colors.AppColor} size={24} />
+              <View style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
+                <MaterialCommunityIcons name="calendar" color={"black"} size={30} />
+                <Text style={{ color: "gray", paddingLeft: 10 }}>Date</Text>
               </View>
-              <View style={styles.dateTimeTextContainer}>
-                <Text style={styles.dateTimeLabel}>Date</Text>
-                <Text style={styles.dateTimeValue}>
-                  {selectedDate?.toLocaleDateString()}
-                </Text>
-              </View>
+              <Text style={{ color: "black", fontSize: 15, fontWeight: "600" }}>
+                {selectedDate && selectedDate?.toLocaleDateString()}
+              </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
-              onPress={() => handleTimePickerOpen()} 
-              style={styles.dateTimeButton}
-            >
-              <View style={styles.dateTimeIconContainer}>
-                <MaterialCommunityIcons name="clock-outline" color={Colors.AppColor} size={24} />
+            <TouchableOpacity onPress={() => handleTimePickerOpen()} style={{ flex: 1 }}>
+              <View style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
+                <MaterialCommunityIcons name="clock" color={"black"} size={30} />
+                <Text style={{ color: "gray", paddingLeft: 10 }}>Time</Text>
               </View>
-              <View style={styles.dateTimeTextContainer}>
-                <Text style={styles.dateTimeLabel}>Time</Text>
-                <Text style={styles.dateTimeValue}>
-                  {selectedTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </Text>
-              </View>
+              <Text style={{ color: "black", fontSize: 15, fontWeight: "600" }}>
+                {selectedTime && selectedTime?.toLocaleTimeString()}
+              </Text>
             </TouchableOpacity>
           </View>
+          <TextInput
+            style={styles.input}
+            onChangeText={handleChange}
+            value={text}
+            placeholder="Enter Reminder Title...."
+            keyboardType="default"
+          />
 
           <TouchableOpacity
             onPress={() => {
@@ -308,13 +280,28 @@ const RemainderScreen = ({ navigation }) => {
                 selectedTime?.toLocaleTimeString()
               );
             }}
-            style={styles.addButton}
+            style={{
+              width: "100%",
+              backgroundColor: Colors.AppColor,
+              alignSelf: "center",
+              borderRadius: 9999,
+              // marginBottom:10
+              marginTop: 30,
+            }}
           >
-            <MaterialCommunityIcons name="plus" color="white" size={20} />
-            <Text style={styles.addButtonText}>Add Reminder</Text>
+            <Text
+              style={{
+                color: "black",
+                textAlign: "center",
+                padding: 10,
+                fontSize: 18,
+                fontWeight: "600",
+              }}
+            >
+              Add Reminder
+            </Text>
           </TouchableOpacity>
         </View>
-        
         <DateTimePickerModal
           isVisible={isDatePickerVisible}
           mode="date"
@@ -332,6 +319,5 @@ const RemainderScreen = ({ navigation }) => {
     </View>
   );
 };
-
 RemainderScreen.navigationOptions = navigationOptions();
 export default RemainderScreen;

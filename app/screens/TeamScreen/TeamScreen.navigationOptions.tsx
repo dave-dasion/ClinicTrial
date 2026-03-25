@@ -12,7 +12,7 @@ const navigationOptions = (): StackNavigationOptions => ({
   },
   headerBackTitleVisible: false,
   headerTintColor: Colors.grey100,
-  headerTitle: () => <Text.H1>{'Study Team'}</Text.H1>,
+  headerTitle: () => <Text.H1>{'My Family & Friends'}</Text.H1>,
 });
 
 export default navigationOptions;

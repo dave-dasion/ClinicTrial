@@ -1,572 +1,665 @@
-import React, { useRef } from "react";
 import {
   View,
   Text,
   StyleSheet,
+  Platform,
   TouchableOpacity,
-  SafeAreaView,
+  Image,
   ScrollView,
-  FlatList,
+  TextInput,
+  Linking,
+  Dimensions,
+  Animated,
 } from "react-native";
+import React, { useRef, useState, useEffect } from "react";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import RBSheet from "react-native-raw-bottom-sheet";
+import DateTimePickerModal from "react-native-modal-datetime-picker";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+
+import { Colors } from "style";
+import { NavStatelessComponent } from "interfaces";
+
 import navigationOptions from "./TeamScreen.navigationOptions";
 
-const StudyTeamScreen = () => {
-  const contactSheetRef = useRef();
-  const supportSheetRef = useRef();
+const { width, height } = Dimensions.get("window");
+const isTablet = width >= 768;
 
-  const studyCoordinators = [
+const TeamScreen: NavStatelessComponent = () => {
+  const navigation = useNavigation();
+  const bottomSheetModalRef = useRef<any>(null);
+  const [selectedPlayer, setSelectedPlayer] = useState("");
+  const [dob, setDOB] = useState("");
+  const [isDatePickerVisible, setDatePickerVisible] = useState(false);
+
+  const [dateOfInjury, setDateOfInjury] = useState("");
+  const [isDatePickerVisibleDOI, setDatePickerVisibleDOI] = useState(false);
+
+  const players = [
     {
-      id: "1",
-      name: "Sarah Johnson",
-      role: "Study Coordinator",
-      availability: "Mon – Fri · 9:00 AM – 5:00 PM",
-      phone: "+1 (555) 123-4567",
-      email: "sarah.johnson@clinicaltrial.com",
-      specialization: "Patient Coordination",
+      id: 1,
+      name: "John Doe",
+      teamNumber: 15,
+      onField: true,
+      injured: false,
+      skills: ["Dribbling", "Passing", "Shooting"],
     },
     {
-      id: "2",
-      name: "Dr. Michael Chen",
-      role: "Principal Investigator",
-      availability: "Mon – Thu · 10:00 AM – 4:00 PM",
-      phone: "+1 (555) 234-5678",
-      email: "michael.chen@clinicaltrial.com",
-      specialization: "Medical Oversight",
+      id: 2,
+      name: "James Smith",
+      teamNumber: 16,
+      onField: true,
+      injured: false,
+      skills: ["Tackling", "Passing", "Speed"],
     },
     {
-      id: "3",
-      name: "Emily Rodriguez",
-      role: "Research Nurse",
-      availability: "Mon – Fri · 8:00 AM – 6:00 PM",
-      phone: "+1 (555) 345-6789",
-      email: "emily.rodriguez@clinicaltrial.com",
-      specialization: "Clinical Care",
+      id: 3,
+      name: "Robert Johnson",
+      teamNumber: 169,
+      onField: true,
+      injured: false,
+      skills: ["Heading", "Shooting", "Defense"],
+    },
+    {
+      id: 4,
+      name: "Michael Brown",
+      onField: true,
+      teamNumber: 186,
+      injured: true,
+      skills: ["Passing", "Dribbling"],
+    },
+    {
+      id: 5,
+      name: "William Jones",
+      onField: true,
+      teamNumber: 163,
+      injured: false,
+      skills: ["Dribbling", "Speed", "Shooting"],
+    },
+    {
+      id: 6,
+      name: "David Garcia",
+      onField: true,
+      injured: false,
+      teamNumber: 94,
+      skills: ["Tackling", "Defense", "Strength"],
+    },
+    {
+      id: 7,
+      name: "Richard Miller",
+      onField: true,
+      teamNumber: 114,
+      injured: false,
+      skills: ["Speed", "Dribbling"],
+    },
+    {
+      id: 8,
+      name: "Joseph Wilson",
+      onField: true,
+      teamNumber: 58,
+      injured: false,
+      skills: ["Shooting", "Tackling"],
+    },
+    {
+      id: 9,
+      name: "Charles Moore",
+      onField: true,
+      teamNumber: 72,
+      injured: false,
+      skills: ["Passing", "Defense"],
+    },
+    {
+      id: 10,
+      name: "Thomas Taylor",
+      onField: true,
+      teamNumber: 74,
+      injured: false,
+      skills: ["Speed", "Shooting", "Passing"],
+    },
+    {
+      id: 11,
+      name: "Daniel Anderson",
+      onField: true,
+      teamNumber: 63,
+      injured: true,
+      skills: ["Shooting", "Dribbling"],
+    },
+    {
+      id: 12,
+      name: "Matthew Thomas",
+      onField: true,
+      teamNumber: 90,
+      injured: false,
+      skills: ["Passing", "Defense"],
+    },
+    {
+      id: 13,
+      name: "Anthony Jackson",
+      onField: true,
+      teamNumber: 12,
+      injured: false,
+      skills: ["Strength", "Shooting"],
+    },
+    {
+      id: 14,
+      name: "Mark White",
+      onField: true,
+      teamNumber: 109,
+      injured: false,
+      skills: ["Tackling", "Passing"],
+    },
+    {
+      id: 15,
+      name: "Donald Harris",
+      onField: true,
+      teamNumber: 136,
+      injured: false,
+      skills: ["Speed", "Dribbling"],
+    },
+    {
+      id: 16,
+      name: "Steven Clark",
+      onField: true,
+      teamNumber: 172,
+      injured: false,
+      skills: ["Passing", "Shooting"],
     },
   ];
 
-  const supportResources = [
+  const familyTree = [
     {
-      id: "1",
-      title: "Trial Help Desk",
-      description: "24/7 support for trial-related questions",
-      icon: "💬",
-      contact: "+1 (800) 555-HELP",
+      id: 1,
+      image: "https://randomuser.me/api/portraits/men/43.jpg",
+      name: "John Doe",
+      relation: "Father",
+      mobile: "123-456-7890",
     },
     {
-      id: "2",
-      title: "Medical Questions",
-      description: "Connect with medical staff",
-      icon: "🏥",
-      contact: "+1 (800) 555-MEDI",
+      id: 2,
+      image: "https://randomuser.me/api/portraits/women/53.jpg",
+      name: "Jane Doe",
+      relation: "Mother",
+      mobile: "987-654-3210",
     },
     {
-      id: "3",
-      title: "Scheduling Support",
-      description: "Appointment and visit scheduling",
-      icon: "📅",
-      contact: "+1 (800) 555-SCHED",
+      id: 3,
+      image: "https://randomuser.me/api/portraits/women/50.jpg",
+      name: "Emily Doe",
+      relation: "Sister",
+      mobile: "555-123-4567",
     },
     {
-      id: "4",
-      title: "Technical Support",
-      description: "App and device assistance",
-      icon: "⚙️",
-      contact: "+1 (800) 555-TECH",
+      id: 4,
+      image: "https://randomuser.me/api/portraits/men/59.jpg",
+      name: "Edward",
+      relation: "Brother",
+      mobile: "555-987-6543",
+    },
+    {
+      id: 5,
+      image: "https://randomuser.me/api/portraits/women/14.jpg",
+      name: "Alice Doe",
+      relation: "Grandmother",
+      mobile: "111-222-3333",
+    },
+    {
+      id: 6,
+      image: "https://randomuser.me/api/portraits/men/55.jpg",
+      name: "George Doe",
+      relation: "Grandfather",
+      mobile: "444-555-6666",
+    },
+    {
+      id: 7,
+      image: "https://www.hmc.edu/mathematics/wp-content/uploads/sites/49/2023/01/faculty-gu.jpg",
+      name: "Weiqing Gu",
+      relation: "Friend",
+      mobile: "909-373-7968",
     },
   ];
 
-  const [selectedContact, setSelectedContact] = React.useState(null);
-
-  const openContactSheet = (contact) => {
-    setSelectedContact(contact);
-    contactSheetRef.current.open();
-  };
-
-  const renderCoordinatorCard = ({ item }) => (
-    <TouchableOpacity
-      style={styles.card}
-      activeOpacity={0.7}
-      onPress={() => openContactSheet(item)}
-    >
-      <View style={styles.cardHeader}>
-        <View style={styles.avatarContainer}>
-          <Text style={styles.avatarText}>
-            {item.name
-              .split(" ")
-              .map((n) => n[0])
-              .join("")}
-          </Text>
-        </View>
-        <View style={styles.cardInfo}>
-          <Text style={styles.name}>{item.name}</Text>
-          <Text style={styles.role}>{item.role}</Text>
-          <Text style={styles.specialization}>{item.specialization}</Text>
-        </View>
-      </View>
-
-      <View style={styles.divider} />
-
-      <View style={styles.availabilityContainer}>
-        <Text style={styles.availabilityLabel}>Available:</Text>
-        <Text style={styles.time}>{item.availability}</Text>
-      </View>
-
-      <View style={styles.actionRow}>
-        <TouchableOpacity style={styles.primaryButton}>
-          <Text style={styles.primaryText}>📞 Call</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.secondaryButton}>
-          <Text style={styles.secondaryText}>✉️ Message</Text>
-        </TouchableOpacity>
-      </View>
-    </TouchableOpacity>
+  // Animation values - initialized with proper arrays
+  const [fadeAnims] = useState(() => 
+    familyTree.map(() => new Animated.Value(0))
+  );
+  const [slideAnims] = useState(() => 
+    familyTree.map(() => new Animated.Value(50))
+  );
+  const [scaleAnims] = useState(() => 
+    familyTree.map(() => new Animated.Value(0.8))
   );
 
-  const renderSupportCard = ({ item }) => (
-    <TouchableOpacity
-      style={styles.supportCard}
-      activeOpacity={0.7}
-      onPress={() => {
-        setSelectedContact(item);
-        supportSheetRef.current.open();
-      }}
+  // Initialize animation values - runs every time screen is visited
+  useFocusEffect(
+    React.useCallback(() => {
+      // Reset animations to initial values
+      familyTree.forEach((_, index) => {
+        fadeAnims[index].setValue(0);
+        slideAnims[index].setValue(50);
+        scaleAnims[index].setValue(0.8);
+      });
+
+      // Animate items
+      const animations = familyTree.map((_, index) =>
+        Animated.parallel([
+          Animated.timing(fadeAnims[index], {
+            toValue: 1,
+            duration: 600,
+            delay: index * 100,
+            useNativeDriver: true,
+          }),
+          Animated.spring(slideAnims[index], {
+            toValue: 0,
+            delay: index * 100,
+            tension: 50,
+            friction: 7,
+            useNativeDriver: true,
+          }),
+          Animated.spring(scaleAnims[index], {
+            toValue: 1,
+            delay: index * 100,
+            tension: 50,
+            friction: 7,
+            useNativeDriver: true,
+          }),
+        ])
+      );
+
+      Animated.stagger(50, animations).start();
+    }, [])
+  );
+
+  const renderMobileView = () => (
+    <ScrollView
+      style={styles.playerList}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ paddingBottom: 20 }}
     >
-      <View style={styles.supportIconContainer}>
-        <Text style={styles.supportIcon}>{item.icon}</Text>
+      {familyTree.map((player, index) => (
+        <Animated.View
+          key={player.id}
+          style={{
+            opacity: fadeAnims[index] || 0,
+            transform: [
+              { translateX: slideAnims[index] || 0 },
+              { scale: scaleAnims[index] || 1 },
+            ],
+          }}
+        >
+          <TouchableOpacity
+            style={styles.playerItem}
+            onPress={() => {
+              navigation.navigate("FamilyTranscript");
+            }}
+            activeOpacity={0.7}
+          >
+            <View style={styles.cardContent}>
+              <View style={styles.imageContainer}>
+                <Image
+                  style={styles.profileImage}
+                  source={{ uri: player.image }}
+                />
+                <View style={styles.relationBadge}>
+                  <Text style={styles.relationBadgeText}>{player.relation}</Text>
+                </View>
+              </View>
+
+              <View style={styles.infoContainer}>
+                <Text style={styles.playerName}>{player.name}</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    Linking.openURL(`tel:${player.mobile}`);
+                  }}
+                  style={styles.mobileContainer}
+                >
+                  <Ionicons name="call" size={16} color={Colors.AppColor} />
+                  <Text style={styles.playerSkills}>{player.mobile}</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.chevronContainer}>
+                <Ionicons
+                  suppressHighlighting={true}
+                  name={"chevron-forward-outline"}
+                  size={20}
+                  color={Colors.black50}
+                />
+              </View>
+            </View>
+          </TouchableOpacity>
+        </Animated.View>
+      ))}
+    </ScrollView>
+  );
+
+  const renderTabletView = () => (
+    <ScrollView
+      style={styles.playerList}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ paddingBottom: 20 }}
+    >
+      <View style={styles.tabletGrid}>
+        {familyTree.map((player, index) => (
+          <Animated.View
+            key={player.id}
+            style={[
+              styles.tabletCardWrapper,
+              {
+                opacity: fadeAnims[index] || 0,
+                transform: [
+                  { translateY: slideAnims[index] || 0 },
+                  { scale: scaleAnims[index] || 1 },
+                ],
+              },
+            ]}
+          >
+            <TouchableOpacity
+              style={styles.tabletCard}
+              onPress={() => {
+                navigation.navigate("FamilyTranscript");
+              }}
+              activeOpacity={0.7}
+            >
+              <View style={styles.tabletCardHeader}>
+                <Image
+                  style={styles.tabletProfileImage}
+                  source={{ uri: player.image }}
+                />
+                <View style={styles.tabletRelationBadge}>
+                  <MaterialCommunityIcons
+                    name="account-heart"
+                    size={14}
+                    color="#fff"
+                  />
+                  <Text style={styles.tabletRelationText}>{player.relation}</Text>
+                </View>
+              </View>
+
+              <View style={styles.tabletCardBody}>
+                <Text style={styles.tabletPlayerName}>{player.name}</Text>
+                
+                <TouchableOpacity
+                  onPress={() => {
+                    Linking.openURL(`tel:${player.mobile}`);
+                  }}
+                  style={styles.tabletMobileContainer}
+                >
+                  <View style={styles.tabletCallButton}>
+                    <Ionicons name="call" size={18} color="#fff" />
+                    <Text style={styles.tabletMobileText}>{player.mobile}</Text>
+                  </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.tabletViewButton}
+                  onPress={() => {
+                    navigation.navigate("FamilyTranscript");
+                  }}
+                >
+                  <Text style={styles.tabletViewButtonText}>View Details</Text>
+                  <Ionicons name="arrow-forward" size={16} color={Colors.AppColor} />
+                </TouchableOpacity>
+              </View>
+            </TouchableOpacity>
+          </Animated.View>
+        ))}
       </View>
-      <View style={styles.supportInfo}>
-        <Text style={styles.supportTitle}>{item.title}</Text>
-        <Text style={styles.supportDescription}>{item.description}</Text>
-      </View>
-      <Text style={styles.chevron}>›</Text>
-    </TouchableOpacity>
+    </ScrollView>
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          {/* <Text style={styles.title}>Study Team</Text> */}
-          <Text style={styles.subtitle}>
-            Contact your clinical trial support team
-          </Text>
-        </View>
-
-        {/* Study Coordinators Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Your Study Team</Text>
-          <FlatList
-            data={studyCoordinators}
-            renderItem={renderCoordinatorCard}
-            keyExtractor={(item) => item.id}
-            scrollEnabled={false}
-          />
-        </View>
-
-        {/* Research Support Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Research Support</Text>
-          <FlatList
-            data={supportResources}
-            renderItem={renderSupportCard}
-            keyExtractor={(item) => item.id}
-            scrollEnabled={false}
-          />
-        </View>
-
-        {/* Emergency Note */}
-        <View style={styles.emergencyContainer}>
-          <Text style={styles.emergencyIcon}>⚠️</Text>
-          <Text style={styles.warning}>
-            This screen is not for emergencies. If this is an emergency, please
-            call local emergency services (911).
-          </Text>
-        </View>
-      </ScrollView>
-
-      {/* Contact Details Bottom Sheet */}
-      <RBSheet
-        ref={contactSheetRef}
-        height={400}
-        openDuration={250}
-        customStyles={{
-          container: styles.bottomSheet,
-          draggableIcon: styles.draggableIcon,
-        }}
-      >
-        {selectedContact && (
-          <View style={styles.sheetContent}>
-            <View style={styles.sheetAvatarContainer}>
-              <Text style={styles.sheetAvatarText}>
-                {selectedContact.name
-                  ?.split(" ")
-                  .map((n) => n[0])
-                  .join("") || ""}
-              </Text>
-            </View>
-            <Text style={styles.sheetName}>{selectedContact.name}</Text>
-            <Text style={styles.sheetRole}>{selectedContact.role}</Text>
-
-            <View style={styles.contactDetailsList}>
-              <View style={styles.contactDetailItem}>
-                <Text style={styles.contactDetailLabel}>Phone:</Text>
-                <Text style={styles.contactDetailValue}>
-                  {selectedContact.phone}
-                </Text>
-              </View>
-              <View style={styles.contactDetailItem}>
-                <Text style={styles.contactDetailLabel}>Email:</Text>
-                <Text style={styles.contactDetailValue}>
-                  {selectedContact.email}
-                </Text>
-              </View>
-              <View style={styles.contactDetailItem}>
-                <Text style={styles.contactDetailLabel}>Available:</Text>
-                <Text style={styles.contactDetailValue}>
-                  {selectedContact.availability}
-                </Text>
-              </View>
-            </View>
-
-            <TouchableOpacity style={styles.sheetCallButton}>
-              <Text style={styles.primaryText}>📞 Call Now</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.sheetMessageButton}>
-              <Text style={styles.secondaryText}>✉️ Send Message</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </RBSheet>
-
-      {/* Support Details Bottom Sheet */}
-      <RBSheet
-        ref={supportSheetRef}
-        height={350}
-        openDuration={250}
-        customStyles={{
-          container: styles.bottomSheet,
-          draggableIcon: styles.draggableIcon,
-        }}
-      >
-        {selectedContact && (
-          <View style={styles.sheetContent}>
-            <Text style={styles.supportSheetIcon}>{selectedContact.icon}</Text>
-            <Text style={styles.sheetName}>{selectedContact.title}</Text>
-            <Text style={styles.sheetDescription}>
-              {selectedContact.description}
-            </Text>
-
-            <View style={styles.contactDetailsList}>
-              <View style={styles.contactDetailItem}>
-                <Text style={styles.contactDetailLabel}>Contact:</Text>
-                <Text style={styles.contactDetailValue}>
-                  {selectedContact.contact}
-                </Text>
-              </View>
-              <View style={styles.contactDetailItem}>
-                <Text style={styles.contactDetailLabel}>Availability:</Text>
-                <Text style={styles.contactDetailValue}>24/7 Support</Text>
-              </View>
-            </View>
-
-            <TouchableOpacity style={styles.sheetCallButton}>
-              <Text style={styles.primaryText}>Contact Support</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </RBSheet>
-    </SafeAreaView>
+    <View style={styles.mainView}>
+      {isTablet ? renderTabletView() : renderMobileView()}
+    </View>
   );
 };
 
-StudyTeamScreen.navigationOptions = navigationOptions();
+TeamScreen.navigationOptions = navigationOptions();
 
-
-export default StudyTeamScreen;
+export default TeamScreen;
 
 const styles = StyleSheet.create({
-  container: {
+  input1: {
+    height: 40,
+    borderColor: "gray",
+    borderWidth: 1,
+    marginLeft: 20,
+    marginRight: 20,
+    marginBottom: 20,
+    paddingLeft: 15,
+    borderRadius: 5,
+    fontSize: 15,
+    fontWeight: "500",
+  },
+  input: {
+    height: 40,
+    borderColor: "gray",
+    borderWidth: 1,
+    marginLeft: 20,
+    marginRight: 20,
+    marginBottom: 20,
+    paddingLeft: 15,
+    borderRadius: 5,
+    fontSize: 15,
+    fontWeight: "500",
+  },
+  mainView: {
     flex: 1,
-    backgroundColor: "#F5F9FC",
+    padding: isTablet ? 20 : 10,
+    backgroundColor: Colors.white,
   },
-  header: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 10,
+  headerContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+    marginTop: Platform.OS == "ios" ? 20 : 10,
+    position: "absolute",
+    top: "5%",
   },
-  title: {
-    fontSize: 32,
-    fontWeight: "700",
-    color: "#1E88E5",
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize:22 ,
-    color: "#607D8B",
-    // lineHeight: 22,
-  },
-  section: {
-    paddingHorizontal: 20,
-    marginTop: 24,
-  },
-  sectionTitle: {
+  headerTitle: {
     fontSize: 20,
-    fontWeight: "600",
-    color: "#263238",
-    marginBottom: 16,
+    fontWeight: "500",
+    marginLeft: 10,
   },
-  card: {
-    backgroundColor: "#FFFFFF",
+  playerList: {
+    width: "100%",
+  },
+  
+  // Mobile styles
+  playerItem: {
+    margin: 8,
+    padding: 16,
+    backgroundColor: "#fff",
     borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 4,
     },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.1,
     shadowRadius: 8,
-    elevation: 3,
+    elevation: 5,
   },
-  cardHeader: {
+  cardContent: {
     flexDirection: "row",
     alignItems: "center",
   },
-  avatarContainer: {
+  imageContainer: {
+    position: "relative",
+  },
+  profileImage: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#E3F2FD",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 16,
+    borderWidth: 3,
+    borderColor: Colors.AppColor,
   },
-  avatarText: {
-    fontSize: 22,
+  relationBadge: {
+    position: "absolute",
+    bottom: -5,
+    right: -5,
+    backgroundColor: Colors.AppColor,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: "#fff",
+  },
+  relationBadgeText: {
+    color: "#fff",
+    fontSize: 10,
     fontWeight: "700",
-    color: "#1E88E5",
   },
-  cardInfo: {
+  infoContainer: {
     flex: 1,
+    marginLeft: 16,
   },
-  name: {
-    fontSize: 20,
-    fontWeight: "600",
-    color: "#263238",
-    marginBottom: 4,
+  playerName: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: "#333",
+    marginBottom: 6,
   },
-  role: {
-    fontSize: 15,
-    color: "#455A64",
-    marginBottom: 2,
-  },
-  specialization: {
-    fontSize: 13,
-    color: "#78909C",
-  },
-  divider: {
-    height: 1,
-    backgroundColor: "#ECEFF1",
-    marginVertical: 16,
-  },
-  availabilityContainer: {
+  mobileContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 16,
+    backgroundColor: "#f0f9ff",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    alignSelf: "flex-start",
   },
-  availabilityLabel: {
+  playerSkills: {
     fontSize: 14,
+    color: Colors.AppColor,
     fontWeight: "600",
-    color: "#455A64",
-    marginRight: 8,
+    marginLeft: 6,
   },
-  time: {
-    fontSize: 14,
-    color: "#78909C",
+  chevronContainer: {
+    backgroundColor: "#f5f5f5",
+    padding: 8,
+    borderRadius: 20,
   },
-  actionRow: {
+
+  // Tablet styles
+  tabletGrid: {
     flexDirection: "row",
-    gap: 12,
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    paddingHorizontal: 10,
   },
-  primaryButton: {
-    flex: 1,
-    backgroundColor: "#1E88E5",
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
+  tabletCardWrapper: {
+    width: "48%",
+    marginBottom: 20,
   },
-  secondaryButton: {
-    flex: 1,
-    backgroundColor: "#E3F2FD",
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  secondaryText: {
-    color: "#1E88E5",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  supportCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 18,
-    marginBottom: 12,
-    flexDirection: "row",
-    alignItems: "center",
+  tabletCard: {
+    backgroundColor: "#fff",
+    borderRadius: 20,
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
-      height: 1,
+      height: 6,
     },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+    overflow: "hidden",
   },
-  supportIconContainer: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: "#F5F9FC",
-    justifyContent: "center",
+  tabletCardHeader: {
     alignItems: "center",
-    marginRight: 16,
+    paddingTop: 24,
+    paddingBottom: 16,
+    backgroundColor: "#f8f9ff",
+    position: "relative",
   },
-  supportIcon: {
-    fontSize: 24,
-  },
-  supportInfo: {
-    flex: 1,
-  },
-  supportTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#263238",
-    marginBottom: 4,
-  },
-  supportDescription: {
-    fontSize: 14,
-    color: "#78909C",
-  },
-  chevron: {
-    fontSize: 28,
-    color: "#CFD8DC",
-    fontWeight: "300",
-  },
-  emergencyContainer: {
-    flexDirection: "row",
-    backgroundColor: "#FFEBEE",
-    borderRadius: 12,
-    padding: 16,
-    marginHorizontal: 20,
-    marginTop: 24,
-    marginBottom: 24,
-    alignItems: "flex-start",
-  },
-  emergencyIcon: {
-    fontSize: 20,
-    marginRight: 12,
-    marginTop: 2,
-  },
-  warning: {
-    flex: 1,
-    fontSize: 14,
-    color: "#C62828",
-    lineHeight: 20,
-  },
-  bottomSheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 20,
-  },
-  draggableIcon: {
-    backgroundColor: "#CFD8DC",
-    width: 40,
-    height: 5,
-  },
-  sheetContent: {
-    paddingTop: 10,
-    alignItems: "center",
-  },
-  sheetAvatarContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#E3F2FD",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  sheetAvatarText: {
-    fontSize: 32,
-    fontWeight: "700",
-    color: "#1E88E5",
-  },
-  supportSheetIcon: {
-    fontSize: 60,
-    marginBottom: 16,
-  },
-  sheetName: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: "#263238",
-    marginBottom: 8,
-  },
-  sheetRole: {
-    fontSize: 16,
-    color: "#607D8B",
-    marginBottom: 24,
-  },
-  sheetDescription: {
-    fontSize: 16,
-    color: "#607D8B",
-    marginBottom: 24,
-    textAlign: "center",
-  },
-  contactDetailsList: {
-    width: "100%",
-    marginBottom: 24,
-  },
-  contactDetailItem: {
-    flexDirection: "row",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ECEFF1",
-  },
-  contactDetailLabel: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#455A64",
+  tabletProfileImage: {
     width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 4,
+    borderColor: Colors.AppColor,
   },
-  contactDetailValue: {
-    flex: 1,
+  tabletRelationBadge: {
+    position: "absolute",
+    top: 16,
+    right: 16,
+    backgroundColor: Colors.AppColor,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  tabletRelationText: {
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: "700",
+    marginLeft: 4,
+  },
+  tabletCardBody: {
+    padding: 20,
+  },
+  tabletPlayerName: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#333",
+    textAlign: "center",
+    marginBottom: 16,
+  },
+  tabletMobileContainer: {
+    marginBottom: 16,
+  },
+  tabletCallButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Colors.AppColor,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+  },
+  tabletMobileText: {
+    color: "#fff",
     fontSize: 15,
-    color: "#607D8B",
+    fontWeight: "700",
+    marginLeft: 8,
   },
-  sheetCallButton: {
-    width: "100%",
-    backgroundColor: "#1E88E5",
-    paddingVertical: 16,
-    borderRadius: 12,
+  tabletViewButton: {
+    flexDirection: "row",
     alignItems: "center",
-    marginBottom: 30,
+    justifyContent: "center",
+    backgroundColor: "#f0f9ff",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.AppColor,
   },
-  sheetMessageButton: {
-    width: "100%",
-    backgroundColor: "#E3F2FD",
-    paddingVertical: 16,
-    borderRadius: 12,
+  tabletViewButtonText: {
+    color: Colors.AppColor,
+    fontSize: 15,
+    fontWeight: "700",
+    marginRight: 6,
+  },
+
+  activePlayer: {},
+  injuredPlayer: {
+    color: "red",
+  },
+  texTeamContain: {
+    justifyContent: "center",
     alignItems: "center",
+    alignSelf: "center",
+    backgroundColor: Colors.AppColor,
+    borderRadius: 10,
+    marginBottom: 10,
+    width: "95%",
+  },
+  texTeam: {
+    fontSize: 18,
+    fontWeight: "700",
+    padding: 10,
+    color: Colors.white,
   },
 });

@@ -60,16 +60,16 @@ export const styles = StyleSheet.create({
         marginLeft: 10,
       },
       buttonWrapper: {
-        shadowColor: "#000",
+          shadowColor: "#000",
         marginTop:10,
         alignSelf:'center',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.5,
         shadowRadius: 4,
-        elevation: 6, // For Android shadow
+        elevation: 6, // For Andro
       },
       button: {
-        width: 290,
+      width: 290,
         height: 60,
         borderRadius: 30, // Rounded corners
         justifyContent: "center",

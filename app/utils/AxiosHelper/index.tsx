@@ -6,15 +6,12 @@ class AxiosHelper {
   // Create an axios instance
   static axiosInstance = axios.create({
     baseURL: AxiosHelper.baseURL,
-    timeout: 900000,
+    timeout: 500000, // Set timeout for requests (5 seconds here)
     headers: {
       'Content-Type': 'application/json',
       'X-API-Key':'eld_sk_8f4c9d2e7b6a5f3e1d9c8b7a6f4e3d2c1b0a9f8e'
-      // 'x-api-key':'xBoq2s0jzAWnVrXEsgheaMjKRjiLuht5cZ9UfrV1'
     },
   });
- 
- 
 
   // Optional: Set up an interceptor for requests
   static setupRequestInterceptor() {

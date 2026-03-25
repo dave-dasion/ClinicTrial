@@ -8,10 +8,11 @@ import StorageHelper from "utils/StorageHelper";
 
 const Step5 = () => {
   const symptoms = [
-    { text: "Has the individual been experiencing hallucinations or delusions?", c1: "Y", c2: "N" },
-    { text: "Have they shown signs of depression, anxiety, or apathy?", c1: "Y", c2: "N" },
-    { text: "Are they more aggressive or irritable than usual?", c1: "Y", c2: "N" },
-    { text: "Have they engaged in compulsive behaviors?", c1: "Y", c2: "N" },
+    { text: "Does the individual initiate or respond to social interactions?", c1: "Y", c2: "N" },
+    { text: "Is there difficulty with turn-taking or sharing?", c1: "Y", c2: "N" },
+    { text: "Does the individual prefer to be alone over engaging with peers?", c1: "Y", c2: "N" },
+    { text: "Are group settings (e.g., classroom, activity time) challenging for the individual?", c1: "Y", c2: "N" },
+    { text: "Has there been recent progress in socialization goals?", c1: "Y", c2: "N" }
   ];
 
   const [symptomsList, setSymptomsList] = useState([]);
@@ -61,7 +62,7 @@ const Step5 = () => {
           />
         </TouchableOpacity>
       </View>
-      <Text style={styles.StepText}>{"STEP 5: Neuropsychiatric Inventory (NPI)"}</Text>
+      <Text style={styles.StepText}>{"Step 5: Social Engagement & Peer Interaction"}</Text>
       <ScrollView>
         <View style={styles.symptomsContainer}>
           {/* <Text style={styles.HeaderText}>{'Best eye response (E) '}</Text> */}

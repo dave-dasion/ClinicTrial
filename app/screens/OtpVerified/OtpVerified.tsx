@@ -62,7 +62,7 @@ const OtpScreen = () => {
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Image style={{ height: 25, width: 25 }} source={require('../../../assets/images/back.png')} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>ElderCare OTP</Text>
+          <Text style={styles.headerTitle}>AutismCare OTP</Text>
         </View>
         <Image style={styles.logo} resizeMode="contain" source={ImagesAssets.logos.nmf} />
 

@@ -12,7 +12,7 @@ const navigationOptions = (): StackNavigationOptions => ({
   },
   headerBackTitleVisible: false,
   headerTintColor: Colors.grey100,
-  headerTitle: () => <Text.Header>{'Daily Memory Boost'}</Text.Header>,
+  headerTitle: () => <Text.Header>{`Let's Play`}</Text.Header>,
 });
 
 export default navigationOptions;

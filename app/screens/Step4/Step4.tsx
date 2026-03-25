@@ -8,13 +8,12 @@ import StorageHelper from "utils/StorageHelper";
 
 const Step4 = () => {
   const symptoms = [
-    { text: "Can the person pay bills and manage finances?", c1: "Y", c2: "N" },
-    { text: "Can they prepare meals independently?", c1: "Y", c2: "N" },
-    { text: "Are they able to navigate and use public transportation?", c1: "Y", c2: "N" },
-    { text: "Do they remember appointments and important dates?", c1: "Y", c2: "N" },
-    { text: "Can they follow and understand a TV show, book, or conversation?", c1: "Y", c2: "N" },
+    { text: "Can the individual manage self-care tasks (e.g., hygiene, dressing)?", c1: "Y", c2: "N" },
+    { text: "Does the individual need support with eating, toileting, or bathing?", c1: "Y", c2: "N" },
+    { text: "Is the individual able to follow routines for daily activities?", c1: "Y", c2: "N" },
+    { text: "Does the individual demonstrate skills in time awareness or personal safety?", c1: "Y", c2: "N" },
+    { text: "Is there evidence of growth in independent living skills?", c1: "Y", c2: "N" }
   ];
-
   const [symptomsList, setSymptomsList] = useState([]);
 
   useEffect(() => {
@@ -64,7 +63,7 @@ const Step4 = () => {
           />
         </TouchableOpacity>
       </View>
-      <Text style={styles.StepText}>{"STEP 4: Functional Activities Questionnaire (FAQ)"}</Text>
+      <Text style={styles.StepText}>{"Step 4: Daily Living & Functional Skills"}</Text>
       <ScrollView>
         <View style={styles.symptomsContainer}>
           {/* <Text style={styles.HeaderText}>{'Best eye response (E) '}</Text> */}

@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     maxWidth: 320,
     width: "100%",
-    height: Layout.screen.width - 200,
+    height: Layout.screen.width - 100,
   },
 });
 

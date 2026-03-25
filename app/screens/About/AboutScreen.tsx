@@ -20,10 +20,10 @@ const AboutScreen: NavStatelessComponent = () => (
       aging population.
     </Text.Tertiary>
     <View style={styles.separator} />
-    <Text.H3>Dasion is Fighting Loneliness in ElderCare</Text.H3>
+    <Text.H3>Dasion is Fighting Loneliness in AutismCare</Text.H3>
 
     <Text.Tertiary>
-      Dasion’s innovative ElderCare solution, Daisy, is designed to bring comfort, connection, and
+      Dasion’s innovative AutismCare solution, Daisy, is designed to bring comfort, connection, and
       care to seniors while also assisting their caregivers. With Geometric Unified Learning, Daisy
       offers an engaging and personalized experience. Users can even select an avatar that resembles
       a family member, making interactions feel more natural and familiar.
@@ -38,7 +38,7 @@ const AboutScreen: NavStatelessComponent = () => (
     <View style={styles.separator} />
     <Text.Tertiary>
       By bridging the gap between seniors and their caregivers, Dasion is helping to redefine
-      eldercare, ensuring that no one has to face aging alone.
+      autismCare, ensuring that no one has to face aging alone.
     </Text.Tertiary>
     <View style={styles.separator} />
 

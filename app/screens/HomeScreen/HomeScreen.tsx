@@ -1,377 +1,386 @@
-import { NavStatelessComponent } from "interfaces";
 import React, { useEffect, useState } from "react";
-import { View, TouchableOpacity, Image, StyleSheet, Text, SafeAreaView, Alert, useWindowDimensions, Dimensions, Platform, Linking } from "react-native";
-import { Checkbox } from "react-native-paper";
-import navigationOptions from "./HomeScreen.navigationOptions";
-import { ImagesAssets } from "constant";
-import { Colors, Font } from "style";
-import { navigate } from "navigation";
+import {
+  View,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  Text,
+  Dimensions,
+  Platform,
+  Linking,
+  StatusBar,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { TabBarIcon } from "components";
-import axios from "axios";
-import { StatusBar } from "expo-status-bar";
-import { t } from "i18n-js";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as WebBrowser from "expo-web-browser";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "react-native-vector-icons/Ionicons";
+import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 
+import { Colors, Font } from "style";
+import { NavStatelessComponent } from "interfaces";
 
+import navigationOptions from "./HomeScreen.navigationOptions";
 
-let { width, height } = Dimensions.get('window');
+const { width, height } = Dimensions.get("window");
+
 const HomeScreen: NavStatelessComponent = () => {
   const navigation = useNavigation();
-  const [sound, setSound] = useState(null);
-  const [recording, setRecording] = useState(null);
-  const [hasPermission, setHasPermission] = useState(null);
-  const [isRecording, setIsRecording] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [token, setToken] = useState(null);
-  const [isAdmin, setIsAdmin] = useState(null);
-
+  const [token, setToken] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState<string | null>(null);
 
   useEffect(() => {
     const retrieveToken = async () => {
       try {
-        const storedToken = await AsyncStorage.getItem('REFRESH_TOKEN');
-        const value = await AsyncStorage.getItem('isAdmin');
-        setIsAdmin(JSON.parse(value));
-        if (storedToken) {
-          setToken(storedToken);  
-        } else {
-          console.log('No token found');
-        }
+        const storedToken = await AsyncStorage.getItem("REFRESH_TOKEN");
+        const value = await AsyncStorage.getItem("isAdmin");
+        setIsAdmin(value);
+        setToken(storedToken);
       } catch (error) {
-        console.error('Error retrieving token:', error);
+        console.error("Error retrieving token:", error);
       }
     };
-
     retrieveToken();
-  }, []);;
+  }, []);
 
-  const handlePress = (tab) => {
-    console.log(`${tab} pressed`);
-    // navigator.openLogin();
-    navigation.navigate(tab)
+  const handlePress = (tab: string) => {
+    navigation.navigate(tab as never);
   };
 
-  // useEffect(() => {
-  //   const getPermissions = async () => {
-  //     try {
-  //       const { status } = await Audio.requestPermissionsAsync();
-  //       console.log("status", status);
-  //       setHasPermission(status === 'granted');
-  //     } catch (error) {
-  //       console.error('Permission error:', error);
-  //       setHasPermission(false);
-  //     }
-  //   };
-
-  //   getPermissions();
-  // }, []);
-
-
-  const openHomeScreen=()=>{
-    if(token){
+  const openHomeScreen = () => {
+    if (isAdmin === "3") {
       navigation.reset({
         index: 0,
-        routes: [{ name: 'BottomTab' }],
+        routes: [{ name: "AdminPage" as never }],
       });
-      
-    }else{
-      navigation.navigate('LoginScreen')
+    } else {
+      navigation.reset({
+        index: 0,
+        routes: [{ name: "BottomTab" as never }],
+      });
     }
-  }
-  const playSound = async () => {
-    // if (sound) {
-    //   try {
-    //     const { sound: playbackSound } = await Audio.Sound.createAsync(
-    //       { uri: sound },
-    //       { shouldPlay: true }
-    //     );
-    //     setIsPlaying(true); // Mark sound as playing
-
-    //     await playbackSound.playAsync();
-
-    //     // Release the playback sound after playing
-    //     playbackSound.setOnPlaybackStatusUpdate(async (status) => {
-    //       if (status.didJustFinish) {
-    //         await playbackSound.unloadAsync(); // Clean up after playback
-    //         setIsPlaying(false); // Mark sound as stopped
-    //       }
-    //     });
-    //     setIsPlaying(false);
-    //   } catch (error) {
-    //     console.error('Error playing sound:', error);
-    //   }
-    // }
   };
 
   return (
-    <>
-      <View style={{ flex: 1, height: height, backgroundColor: Colors.white }}>
-        {/* <StatusBar style="dark" /> */}
-        <Image style={styles.splashImg} source={require('../../../assets/images/clinicalTrial.png')} />
-        <View style={styles.headerContainer}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Image style={{ height: 25, width: 25,tintColor:Colors.white }} source={require('../../../assets/images/back.png')} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Clinical Trial Support – Daily Check & Care</Text>
-        </View>
-        {/* <View style={styles.firstView}>
-          <Text style={styles.brainText}>{'ElderCare'}</Text>
-        </View> */}
-        <View style={styles.PlayRowView}>
-          <TouchableOpacity style={[styles.circleView]} activeOpacity={0.9}
-            // onPressIn={startRecording}
-            // onPressOut={stopRecording}
-            onPress={()=>{
-              token == null ? navigation.navigate('LoginScreen'):
-              navigation.navigate('Recoder')
-            }}
+    <View style={styles.root}>
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.white} />
 
-          >
-            <Image style={styles.microphoneIcon} source={isRecording ? require('../../../assets/images/microphone.png') : require('../../../assets/images/mike.png')} />
-          </TouchableOpacity>
-          {sound && (
-            <TouchableOpacity onPress={playSound}>
-              {isPlaying ?
-                <Image style={styles.playIcon} source={require('../../../assets/images/pause.png')} /> :
-                <Image style={styles.playIcon} source={require('../../../assets/images/play.png')} />
-              }
-            </TouchableOpacity>
-          )}
-        </View>
-
-        {/* <Image style={styles.nmfImage} source={require('../../../assets/images/logos/nmf.png')} /> */}
-
-        {/* <TouchableOpacity
-          style={styles.texTeamContain1}
-          onPress={() => {
-            Linking.openURL(`tel:${911}`)
-          }}
-        >
-          <Text style={styles.texTeam}>{"Call 911"}</Text>
-        </TouchableOpacity> */}
-
-        <TouchableOpacity
-          style={styles.texTeamContain1}
-          onPress={() => {
-            navigation.navigate("VoiceChat")
-          }}
-        >
-          <Text style={styles.texTeam}>{"Talk to Study Assistant"}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.texTeamContain}
-          onPress={() => navigation.navigate("TeamScreen")}
-        >
-          <Text style={styles.texTeam}>{"Study Team"}</Text>
-        </TouchableOpacity>
-
-        <View style={styles.container}>
-          {tabs.map((tab) => (
-                  <TouchableOpacity
-                    key={tab.name}
-                    style={styles.button}
-                    onPress={() => openHomeScreen()}
-                  >
-                    <Ionicons name={tab.icon} size={25} color={'gray'} />
-                    <Text style={styles.label}>{tab.name}</Text>
-                  </TouchableOpacity>
-                ))}
-        </View>
+      {/* ── HEADER ── */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>AI Autism Screening & Support</Text>
+        <View style={styles.backBtn} />
       </View>
-    </> 
+
+      {/* ── HERO BAND ── */}
+      <View style={styles.heroBand}>
+        <View style={styles.heroDot} />
+        <Text style={styles.brandText}>AutismCare</Text>
+        <View style={styles.heroDot} />
+      </View>
+
+      {/* ── SPLASH IMAGE ── */}
+      <View style={styles.splashWrapper}>
+        <Image
+          style={styles.splashImg}
+          source={require("../../../assets/images/AutismCareSplash.png")}
+        />
+      </View>
+
+      {/* ── MIC BUTTON ── */}
+      <View style={styles.micWrapper}>
+        <TouchableOpacity
+          style={styles.micOuter}
+          activeOpacity={0.85}
+          onPress={() =>
+            token == null
+              ? navigation.navigate("LoginScreen" as never)
+              : navigation.navigate("Recoder" as never)
+          }
+        >
+          <View style={styles.micInner}>
+            <Image
+              style={styles.microphoneIcon}
+              source={require("../../../assets/images/mike.png")}
+            />
+          </View>
+        </TouchableOpacity>
+        <Text style={styles.micLabel}>Tap to Screen</Text>
+      </View>
+
+      {/* ── NMF LOGO ── */}
+      <Image
+        style={styles.nmfImage}
+        source={require("../../../assets/images/logos/nmf.png")}
+      />
+
+      {/* ── QUICK ACTIONS ── */}
+      <View style={styles.quickActions}>
+        <TouchableOpacity
+          style={[styles.actionBtn, styles.actionBtnLeft]}
+          onPress={() => Linking.openURL(`tel:${911}`)}
+        >
+          <Ionicons name="call-outline" size={16} color={Colors.white} />
+          <Text style={styles.actionText}>Call 911</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionBtn, styles.actionBtnCenter]}
+          onPress={() => navigation.navigate("VoiceChat" as never)}
+        >
+          <Ionicons name="chatbubble-ellipses-outline" size={16} color={Colors.white} />
+          <Text style={styles.actionText}>Talk to me!</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionBtn, styles.actionBtnRight]}
+          onPress={() => navigation.navigate("TeamScreen" as never)}
+        >
+          <Ionicons name="people-outline" size={16} color={Colors.white} />
+          <Text style={styles.actionText}>My Family</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* ── BOTTOM TAB ── */}
+      <View style={styles.bottomTab}>
+        {tabs.map((tab, index) => (
+          <TouchableOpacity
+            key={tab.name}
+            style={styles.tabBtn}
+            onPress={() =>
+              token ? openHomeScreen() : handlePress(tab.nav)
+            }
+          >
+            <View style={styles.tabIconWrap}>
+              {tab.type === "Ionicons" && (
+                <Ionicons name={tab.icon} size={22} color={Colors.AppColor} />
+              )}
+              {tab.type === "MaterialCommunityIcons" && (
+                <MaterialCommunityIcons name={tab.icon} size={22} color={Colors.AppColor} />
+              )}
+              {tab.type === "FontAwesome5" && (
+                <FontAwesome5 name={tab.icon} size={19} color={Colors.AppColor} />
+              )}
+            </View>
+            <Text style={styles.tabLabel}>{tab.name}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
   );
 };
 
-
+/* ── TABS DATA (unchanged) ── */
 const tabs = [
-  { name: 'Trial Tasks', icon: 'list' },
-  { name: 'Study Results', icon: 'stats-chart' },
-  { name: 'My Condition', icon: 'heart' },
-  { name: 'Care Plan', icon: 'calendar' },
-  { name: 'Setting', icon: 'settings' },
+  { name: "Assessment",  icon: "clipboard-text-outline", type: "MaterialCommunityIcons", nav: "LoginScreen" },
+  { name: "Screening",   icon: "brain",                  type: "MaterialCommunityIcons", nav: "LoginScreen" },
+  { name: "Therapy",     icon: "hand-holding-heart",     type: "FontAwesome5",           nav: "LoginScreen" },
+  { name: "Care Plan",   icon: "heart-circle-outline",   type: "MaterialCommunityIcons", nav: "LoginScreen" },
+  { name: "Settings",    icon: "settings-outline",       type: "Ionicons",               nav: "LoginScreen" },
 ];
 
+/* ── STYLES ── */
+const BOTTOM_TAB_H = 74;
+const QUICK_ROW_H  = 54;
+
 const styles = StyleSheet.create({
-  texTeam: {
-    fontSize: 17,
-    fontWeight: "700",
-    padding: 10,
-    // marginLeft: 10,
-    color: Colors.white,
+  root: {
+    flex: 1,
+    backgroundColor: "#f7f8fc",
   },
-  texTeamContain1: {
-    // bottom:10,
-    
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "center",
-    width: "50%",
-    left:'2%',
-    position: "absolute",
-    bottom: "10%",
-    backgroundColor: Colors.AppColor,
-    borderRadius: 10,
-  },
-  texTeamContain2: {
-    // bottom:10,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "center",
-    width: "30%",
-    // left:'2%',
-    position: "absolute",
-    bottom: "10%",
-    backgroundColor: Colors.AppColor,
-    borderRadius: 10,
-  },
-  texTeamContain: {
-    // bottom:10,
-    justifyContent: "center",
-    alignItems: "center",
-    alignSelf: "center",
-    width: "30%",
-    right:'2%',
-    position: "absolute",
-    bottom: "10%",
-    backgroundColor: Colors.AppColor,
-    borderRadius: 10,
-  },
-  container: {
+
+  /* Header */
+  header: {
     flexDirection: "row",
-    justifyContent: "space-around",
-    // alignItems: "center",
-    paddingTop:'3%',
-    height: 90,
-    backgroundColor: "#fff",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingTop: Platform.OS === "ios" ? 54 : 18,
+    paddingBottom: 12,
+    backgroundColor: Colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: "#eceef4",
+  },
+  backBtn: {
+    width: 36,
+    height: 36,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  backIcon: {
+    height: 20,
+    width: 20,
+    tintColor: Colors.AppColor,
+  },
+  headerTitle: {
+    flex: 1,
+    textAlign: "center",
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#1a1f36",
+    letterSpacing: 0.2,
+  },
+
+  /* Hero band */
+  heroBand: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    backgroundColor: Colors.AppColor,
+    gap: 10,
+  },
+  heroDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "rgba(255,255,255,0.55)",
+  },
+  brandText: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: Colors.white,
+    letterSpacing: 1.5,
+    textTransform: "uppercase",
+  },
+
+  /* Splash */
+  splashWrapper: {
+    alignItems: "center",
+    justifyContent: "center",
+    height: height * 0.34,
+    backgroundColor: "#f7f8fc",
+  },
+  splashImg: {
+    height: "100%",
+    width: width * 0.82,
+    resizeMode: "contain",
+  },
+
+  /* Mic */
+  micWrapper: {
+    alignItems: "center",
+    marginTop: 4,
+    marginBottom: 14,
+  },
+  micOuter: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: "rgba(0,122,255,0.10)",  /* soft halo – will follow AppColor at runtime */
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: Colors.AppColor,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.28,
+    shadowRadius: 14,
+    elevation: 10,
+  },
+  micInner: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: Colors.AppColor,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  microphoneIcon: {
+    height: 52,
+    width: 52,
+    resizeMode: "contain",
+    tintColor: Colors.white,
+  },
+  micLabel: {
+    marginTop: 8,
+    fontSize: 12,
+    fontWeight: "600",
+    color: Colors.AppColor,
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+  },
+
+  /* NMF */
+  nmfImage: {
+    height: 130,
+    width: 260,
+    resizeMode: "contain",
+    alignSelf: "center",
+    // tintColor: "#9ba3bf",
+    marginBottom: 10,
+  },
+
+  /* Quick actions */
+  quickActions: {
+    flexDirection: "row",
+    marginHorizontal: 16,
+    gap: 8,
+    marginBottom: 6,
+    position: "absolute",
+    bottom: BOTTOM_TAB_H + 10,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 16,
+  },
+  actionBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    height: QUICK_ROW_H,
+    borderRadius: 14,
+    backgroundColor: Colors.AppColor,
+    shadowColor: Colors.AppColor,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
     elevation: 5,
+  },
+  actionBtnLeft:   {},
+  actionBtnCenter: {},
+  actionBtnRight:  {},
+  actionText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: Colors.white,
+    letterSpacing: 0.2,
+  },
+
+  /* Bottom tab */
+  bottomTab: {
+    flexDirection: "row",
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    padding:5
+    height: BOTTOM_TAB_H,
+    backgroundColor: Colors.white,
+    borderTopWidth: 1,
+    borderTopColor: "#eceef4",
+    paddingBottom: Platform.OS === "ios" ? 14 : 4,
+    paddingTop: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 12,
   },
-  button: {
+  tabBtn: {
     flex: 1,
     alignItems: "center",
-  },
-  icon: {
-    width: 30,
-    height: 30,
-    resizeMode:'contain'
-  },
-  label: {
-    fontSize: 10,
-    color: '#000',
-    marginTop:3
-  },
-  firstView: {
-    height: 55,
-    width: '100%',
-    backgroundColor: Colors.AppColor,
     justifyContent: "center",
-    alignItems: 'center',
-    marginTop: Platform.OS == 'ios' ? 11 : 40,
+    gap: 3,
   },
-  brainText: {
-    fontSize: 35,
-    color: Colors.black,
-    fontFamily: Font.FontWeight.Bold,
-  },
-  nmfImage: {
-    height: 80,
-    width: 250,
-    resizeMode: 'cover',
-    tintColor: Colors.white,
-    alignSelf: 'center',
-    position:'absolute',
-    bottom: 170,
-     // iOS shadow
-     shadowColor: Colors.black, // Gray shadow color
-     shadowOffset: { width: 10, height: 10 }, // Shadow direction
-     shadowOpacity: 1, // Opacity of shadow
-     shadowRadius: 20, // Blur radius of the shadow
-     // Android shadow
-     elevation: 8, // Height of the shadow on Android
-  },
-  splashImg: {
-    height: '85%',
-    // width:180,
-    resizeMode: 'contain',
-    // tintColor:Colors.white ,
-    alignSelf: 'center',
-    position: 'absolute',
-    bottom: 70
-  },
-  PlayRowView: {
-    flexDirection: "row",
-    // marginTop: '85%',
-    // marginLeft:'65%',
-    alignSelf: 'center',
-    position:'absolute',
-    // top:'54%',
-    right:0,
-    bottom: '18%',
-    left:'35%',
-
-    // backgroundColor:'red'
-  },
-  playIcon: {
+  tabIconWrap: {
+    width: 38,
     height: 30,
-    width: 30,
-    resizeMode: 'contain',
-    tintColor: Colors.white,
-  },
-  circleView: {
-    height: 130,
-    width: 130,
-    borderRadius: 130/2,
-    // iOS shadow
-    shadowColor: Colors.black, // Gray shadow color
-    shadowOffset: { width: 10, height: 10 }, // Shadow direction
-    shadowOpacity: 0.5, // Opacity of shadow
-    shadowRadius: 20, // Blur radius of the shadow
-    // Android shadow
-    backgroundColor: Colors.AppColor,
-    // marginTop: '-15%',
-    justifyContent: "center",
-    alignItems: 'center',
-    
-  },
-  microphoneIcon: {
-    height: 100,
-    width: 100,
-    resizeMode: 'contain',
-    tintColor:Colors.white
-  },
-  headerContainer: {
-    // flexDirection: "row",
     alignItems: "center",
-    // justifyContent: 'space-between',
-    // marginBottom: 20,
-    
-    width: '100%',
-    height:50,
-    backgroundColor:'white',
-    marginTop: Platform.OS == 'ios' ? 50 : 10,
-
-    // position: 'absolute', top: '5%'
+    justifyContent: "center",
   },
-  headerTitle: {
-    fontSize: 17,
-    fontWeight: "700",
-    // marginLeft: 10,
-    color :Colors.black,
-    // backgroundColor:"red",
-    textAlign:'center',
-    bottom:10,    
+  tabLabel: {
+    fontSize: 9.5,
+    fontWeight: "600",
+    color: "#4a5068",
+    letterSpacing: 0.1,
   },
-
 });
 
 HomeScreen.navigationOptions = navigationOptions();
-
 export default HomeScreen;

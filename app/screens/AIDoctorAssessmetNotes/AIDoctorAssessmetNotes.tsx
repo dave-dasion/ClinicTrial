@@ -12,32 +12,32 @@ const AIDoctorAssessmetNotes = () => {
   let data = [
     {
       id: 1,
-      title: "STEP 1: Mini-Mental State Examination (MMSE)",
+      title: "STEP 1: Observation of Autism-Related Behaviors",
       description: "This is the description for item 1.",
     },
     {
       id: 2,
-      title: "STEP 2: Montreal Cognitive Assessment (MoCA)",
+      title: "Step 2: Communication & Language Development",
       description: "This is the description for item 2.",
     },
     {
       id: 3,
-      title: "STEP 3: Clinical Dementia Rating (CDR) Scale",
+      title: "Step 3: Sensory Sensitivities",
       description: "This is the description for item 3.",
     },
     {
       id: 4,
-      title: "STEP 4: Functional Activities Questionnaire (FAQ)",
+      title: "Step 4: Daily Living & Functional Skills",
       description: "This is the description for item 4.",
     },
     {
       id: 5,
-      title: "STEP 5: Neuropsychiatric Inventory (NPI)",
+      title: "Step 5: Social Engagement & Peer Interaction",
       description: "This is the description for item 5.",
     },
     {
       id: 6,
-      title: "STEP 6: Geriatric Depression Scale (GDS)",
+      title: "Step 6: Emotional Regulation & Coping Mechanisms",
       description: "This is the description for item 5.",
     },
   ];
